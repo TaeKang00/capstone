@@ -13,6 +13,5 @@ test("홈, 수납, 근태 화면에 시간표와 그래프가 보인다", async 
     await expect(page.getByRole("img", { name: "날짜별 결제액 선 그래프", exact: true })).toBeVisible();
 
   await goTo(page, "근태 · 휴가");
-  await expect(page.getByRole("img", { name: /^사용 0일, 승인 대기 0일$/ })).toBeVisible();
   await expect(page.getByRole("list", { name: /월 날짜별 근태$/ })).toBeVisible();
 });

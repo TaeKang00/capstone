@@ -268,33 +268,36 @@ export default function Attendance({ data, user, runAction, notify }) {
           )}
         </section>
 
-        <section aria-label="연차" className="panel wf-tile">
-          <span className="muted">올해 남은 연차</span>
-          <div className="wf-leave-row">
-            <div className="wf-lines">
-              <strong className="wf-big">{balance.remaining}일</strong>
-              <span className="small muted">
-                {balance.allowance}일 중 {balance.used}일 사용
-              </span>
-              {balance.reserved > 0 && (
-                <span className="small muted">승인 대기 {balance.reserved}일</span>
-              )}
+        {/* The owner uses this page to manage the team, so their own leave balance is left out. */}
+        {user.role !== "owner" && (
+          <section aria-label="연차" className="panel wf-tile">
+            <span className="muted">올해 남은 연차</span>
+            <div className="wf-leave-row">
+              <div className="wf-lines">
+                <strong className="wf-big">{balance.remaining}일</strong>
+                <span className="small muted">
+                  {balance.allowance}일 중 {balance.used}일 사용
+                </span>
+                {balance.reserved > 0 && (
+                  <span className="small muted">승인 대기 {balance.reserved}일</span>
+                )}
+              </div>
+              <Donut
+                size={112}
+                label={`사용 ${balance.used}일, 승인 대기 ${balance.reserved}일`}
+                items={[
+                  { key: "used", label: "사용", value: balance.used, color: "var(--text-disabled)" },
+                  { key: "reserved", label: "승인 대기", value: balance.reserved, color: "var(--warn)" },
+                  { key: "left", label: "남은 연차", value: leaveLeft, color: "var(--accent)" },
+                ]}
+              >
+                <strong>
+                  {balance.allowance > 0 ? Math.round((leaveLeft / balance.allowance) * 100) : 0}%
+                </strong>
+              </Donut>
             </div>
-            <Donut
-              size={112}
-              label={`사용 ${balance.used}일, 승인 대기 ${balance.reserved}일`}
-              items={[
-                { key: "used", label: "사용", value: balance.used, color: "var(--text-disabled)" },
-                { key: "reserved", label: "승인 대기", value: balance.reserved, color: "var(--warn)" },
-                { key: "left", label: "남은 연차", value: leaveLeft, color: "var(--accent)" },
-              ]}
-            >
-              <strong>
-                {balance.allowance > 0 ? Math.round((leaveLeft / balance.allowance) * 100) : 0}%
-              </strong>
-            </Donut>
-          </div>
-        </section>
+          </section>
+        )}
 
         <section aria-label="이번 달" className="panel wf-tile wf-tile-tight">
           <div className="wf-tile-head">

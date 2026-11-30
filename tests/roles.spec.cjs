@@ -61,6 +61,11 @@ test("역할마다 메뉴, 자료, 동작 권한이 표대로 적용된다", asy
     const bottom = await p.getByRole("navigation", { name: "빠른 메뉴" }).getByRole("button").allTextContents();
     const ownerPhone = await p.locator(".owner-phone").count();
     await p.setViewportSize({ width: 1440, height: 900 });
+    // The owner manages the team's attendance here, so only staff see their own leave balance card.
+    await p.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "근태" }).click();
+    await p.getByRole("heading", { name: "근태와 휴가", exact: true }).waitFor();
+    const leaveCard = await p.getByRole("region", { name: "연차", exact: true }).count();
+    await p.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "오늘" }).click();
     const act = async (type, payload) => {
       const v = (await (await p.request.get("/api/state")).json()).version;
       const res = await p.request.post(`/api/actions/${type}`, { headers: { "X-CSRF-Token": csrf }, data: { version: v, requestId: require("node:crypto").randomUUID(), payload } });
@@ -84,9 +89,11 @@ test("역할마다 메뉴, 자료, 동작 권한이 표대로 적용된다", asy
     const endpoints = {};
     for (const url of ["/api/reports?from=" + today() + "&to=" + today(), "/api/reports/breakdown?from=" + today() + "&to=" + today(), "/api/users", "/api/admin/state", "/api/audit"])
       endpoints[url.split("?")[0]] = (await p.request.get(url)).status();
-    report[role] = { counts, staffFields, nav, headerCta, sideProtected, stats, bottom, ownerPhone, actions, endpoints };
+    report[role] = { counts, staffFields, nav, headerCta, sideProtected, stats, bottom, ownerPhone, actions, endpoints, leaveCard };
     if (context) await context.close();
   }
+  expect(report.owner.leaveCard).toBe(0);
+  for (const role of ["manager", "reception", "designer"]) expect(report[role].leaveCard, `${role} leave card`).toBe(1);
   const allowed = (role, name) => report[role].actions[name] !== 403;
   const expected = {
     "customer.save": ["owner", "manager", "reception", "designer"],
