@@ -1,21 +1,51 @@
 "use strict";
-const { test, expect, setupOwner, adminAction, adminState, action, goTo, unlockOwner, today } = require("./ux-fixture.cjs");
+const { test, expect, setupOwner, adminAction, adminState, adminHeaders, action, goTo, unlockOwner, today } = require("./ux-fixture.cjs");
 
-test("출근 기록, 휴가 신청과 원장 승인이 화면에서 이어진다", async ({ page }) => {
+test("출근 기록, 휴가 신청과 원장 승인이 화면에서 이어진다", async ({ page, browser }) => {
   await setupOwner(page);
+  // The owner's attendance page is for the team: no own clock, requests or leave buttons.
   await goTo(page, "근태 · 휴가");
   await expect(page.getByRole("heading", { name: "근태와 휴가", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "출근하기", exact: true }).click();
-  await expect(page.getByText("출근을 기록했습니다.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "퇴근하기", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "오늘 팀 현황", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "출근하기", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "휴가 신청", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "내 신청" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "휴가 신청", exact: false }).first().click();
-  const dialog = page.getByRole("dialog", { name: "휴가 신청", exact: true });
+  // A staff member clocks in and asks for leave from their own login.
+  const saved = await adminAction(page, "staff.save", {
+    name: "휴가 직원", phone: "", role: "manager", status: "active",
+    workingDays: [0, 1, 2, 3, 4, 5, 6], startMinutes: 0, endMinutes: 1440, breakStart: null, breakEnd: null,
+  });
+  const member = saved.data.staff.find((row) => row.name === "휴가 직원");
+  const created = await page.request.post("/api/users", {
+    headers: await adminHeaders(page),
+    data: { name: member.name, email: "leave@example.test", role: "manager", staffId: member.id, password: "Temporary-worker-2026!" },
+  });
+  expect(created.ok(), await created.text()).toBeTruthy();
+  const context = await browser.newContext({ baseURL: new URL(page.url()).origin, viewport: { width: 1440, height: 900 } });
+  const p = await context.newPage();
+  const login = await (await p.request.post("/api/auth/login", { data: { loginId: "leave@example.test", password: "Temporary-worker-2026!" } })).json();
+  await p.request.post("/api/auth/password", {
+    headers: { "X-CSRF-Token": login.csrfToken },
+    data: { currentPassword: "Temporary-worker-2026!", newPassword: "Worker-final-password-2026!" },
+  });
+  await p.goto("/");
+  await p.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "근태" }).click();
+  await p.getByRole("button", { name: "출근하기", exact: true }).click();
+  await expect(p.getByText("출근을 기록했습니다.")).toBeVisible();
+  await expect(p.getByRole("button", { name: "퇴근하기", exact: true })).toBeVisible();
+  await expect(p.getByRole("list", { name: /월 날짜별 근태$/ })).toBeVisible();
+
+  await p.getByRole("button", { name: "휴가 신청", exact: false }).first().click();
+  const dialog = p.getByRole("dialog", { name: "휴가 신청", exact: true });
   await dialog.getByRole("radio", { name: "병가", exact: true }).click();
   await dialog.getByLabel("사유", { exact: true }).fill("병원 진료");
   await dialog.getByRole("button", { name: "신청하기", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("region", { name: "내 신청" })).toContainText("승인 대기");
+  await expect(p.getByRole("region", { name: "내 신청" })).toContainText("승인 대기");
+  await context.close();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "오늘 팀 현황", exact: true })).toContainText("휴가 직원");
 
   // The owner dashboard lists the pending request and opens the HR area after re-authentication.
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "오늘의 매장" }).click();
@@ -32,7 +62,7 @@ test("출근 기록, 휴가 신청과 원장 승인이 화면에서 이어진다
   // Approved leave blocks bookings for that staff member on the server.
   const service = (await adminAction(page, "service.save", { name: "휴가 확인 시술", price: 1000, duration: 30, materials: [], active: true })).data.services[0];
   await page.getByRole("button", { name: "지금 잠그기", exact: true }).click();
-  const staffId = admin.data.staff[0].id;
+  const staffId = member.id;
   const blocked = await page.request.post("/api/actions/appointment.save", {
     headers: { "X-CSRF-Token": (await (await page.request.get("/api/auth/me")).json()).csrfToken },
     data: {

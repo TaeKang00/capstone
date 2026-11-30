@@ -887,3 +887,8 @@
 .wf-shift-now { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--text-strong); }
 .wf-shift-ends { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: var(--text-meta); font-variant-numeric: tabular-nums; }
 .wf-leave-row { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+/* Owner view: team status first, then today's clock list, then team leave */
+.wf-team-tiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.wf-team-names { overflow-wrap: anywhere; }
+.wf-page.is-team > .wf-row-wrap { order: 3; }

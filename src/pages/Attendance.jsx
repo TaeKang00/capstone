@@ -70,6 +70,8 @@ export default function Attendance({ data, user, runAction, notify }) {
   const summary = monthSummary(data, user.staffId, month);
   const balance = leaveBalance(data, user.staffId, Number(day.slice(0, 4)));
   const lead = ["owner", "manager"].includes(user.role);
+  // The owner uses this page to manage the team, so their own clock, month, requests and records are left out.
+  const teamOnly = user.role === "owner";
   const horizon = shiftDate(day, 30);
   const teamLeave = requests
     .filter(
@@ -176,6 +178,19 @@ export default function Attendance({ data, user, runAction, notify }) {
     attendance.some((entry) => entry.staffId === row.id && entry.date === day),
   ).length;
   const leaveLeft = Math.max(0, balance.allowance - balance.used - balance.reserved);
+  const teamState = (row) => {
+    const record = attendance.find((entry) => entry.staffId === row.id && entry.date === day);
+    if (onLeaveToday(row.id)) return "leave";
+    if (!record) return "absent";
+    return record.clockOut == null ? "working" : "done";
+  };
+  const namesIn = (state) => activeStaff.filter((row) => teamState(row) === state).map((row) => row.name);
+  const teamTiles = [
+    { label: "근무 중", tone: "status-ok", names: namesIn("working"), empty: "지금 근무 중인 직원이 없어요" },
+    { label: "미출근", tone: "status-warn", names: namesIn("absent"), empty: "모두 출근했어요" },
+    { label: "퇴근", tone: "status-muted", names: namesIn("done"), empty: "아직 퇴근한 직원이 없어요" },
+    { label: "휴가", tone: "status-muted", names: namesIn("leave"), empty: "오늘 휴가인 직원이 없어요" },
+  ];
   const monthTiles = [
     { label: "출근일", value: `${summary.days}일` },
     { label: "근무 시간", value: hoursLabel(summary.minutes) },
@@ -186,20 +201,22 @@ export default function Attendance({ data, user, runAction, notify }) {
   ].filter(Boolean);
 
   return (
-    <div className="wf-page">
+    <div className={`wf-page${teamOnly ? " is-team" : ""}`}>
       <header className="wf-head">
         <div className="wf-head-text">
           <span className="muted">{koreanDay(day, true)}</span>
           <h1 className="page-title">근태와 휴가</h1>
         </div>
-        <div className="wf-actions">
-          <Button variant="secondary" onClick={() => setForm({ kind: "overtime" })}>
-            연장 근무 신청
-          </Button>
-          <Button variant="primary" onClick={() => setForm({ kind: "leave" })}>
-            휴가 신청
-          </Button>
-        </div>
+        {!teamOnly && (
+          <div className="wf-actions">
+            <Button variant="secondary" onClick={() => setForm({ kind: "overtime" })}>
+              연장 근무 신청
+            </Button>
+            <Button variant="primary" onClick={() => setForm({ kind: "leave" })}>
+              휴가 신청
+            </Button>
+          </div>
+        )}
       </header>
       {error && (
         <div className="alert alert-warning" role="alert">
@@ -207,6 +224,19 @@ export default function Attendance({ data, user, runAction, notify }) {
         </div>
       )}
 
+      {teamOnly ? (
+        <section aria-label="오늘 팀 현황" className="wf-tiles wf-team-tiles">
+          {teamTiles.map((tile) => (
+            <div key={tile.label} className="panel wf-tile">
+              <span className={`status-pill wf-pill ${tile.tone}`}>{tile.label}</span>
+              <strong className="wf-big">{tile.names.length}명</strong>
+              <span className="small muted wf-team-names">
+                {tile.names.length ? tile.names.join(", ") : tile.empty}
+              </span>
+            </div>
+          ))}
+        </section>
+      ) : (
       <div className="wf-tiles">
         <section aria-label="오늘 근태" className="panel wf-tile">
           <span className={`status-pill wf-pill ${status.tone}`}>{status.label}</span>
@@ -332,8 +362,10 @@ export default function Attendance({ data, user, runAction, notify }) {
           </div>
         </section>
       </div>
+      )}
 
       <div className="wf-row-wrap">
+        {!teamOnly && (
         <section aria-labelledby="req-title" className="panel wf-list wf-grow">
           <div className="panel-head">
             <h2 id="req-title">내 신청</h2>
@@ -365,6 +397,7 @@ export default function Attendance({ data, user, runAction, notify }) {
             </p>
           )}
         </section>
+        )}
         <section aria-labelledby="leave-title" className="panel wf-list wf-side">
           <div className="panel-head">
             <h2 id="leave-title">팀 휴가 일정</h2>
@@ -452,6 +485,7 @@ export default function Attendance({ data, user, runAction, notify }) {
         </section>
       )}
 
+      {!teamOnly && (
       <section aria-labelledby="records-title" className="panel wf-list">
         <div className="panel-head">
           <h2 id="records-title">{monthName(month)} 출퇴근 기록</h2>
@@ -487,6 +521,7 @@ export default function Attendance({ data, user, runAction, notify }) {
           <p className="wf-empty">이 달의 출퇴근 기록이 없어요</p>
         )}
       </section>
+      )}
 
       {form && (
         <RequestForm
