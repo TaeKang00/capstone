@@ -691,3 +691,8 @@
     width: auto;
   }
 }
+
+/* Color guide in the help tab */
+.st-colors { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.st-colors li { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 14px; line-height: 20px; }
+.st-colors .badge { justify-content: center; }

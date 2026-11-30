@@ -1,9 +1,10 @@
 
 export const STATUS = {
-  booked: { label: "예약", tone: "muted" },
+  // Same colors on every screen: booked blue, arrived amber, in service green, finished gray.
+  booked: { label: "예약", tone: "accent" },
   checked_in: { label: "방문 확인", tone: "warning" },
-  in_service: { label: "시술 중", tone: "warning" },
-  completed: { label: "완료", tone: "success" },
+  in_service: { label: "시술 중", tone: "success" },
+  completed: { label: "완료", tone: "muted" },
   cancelled: { label: "취소", tone: "muted" },
   no_show: { label: "미방문", tone: "danger" },
 };

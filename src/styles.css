@@ -14,34 +14,45 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --page: #09090b;
-  --panel: #111116;
-  --inset: #0e0e12;
-  --surface-2: #18181e;
-  --chip: #24242c;
-  --line: #1d1d24;
-  --line-strong: #2a2a33;
-  --text-strong: #f4f4f6;
-  --text: #d4d4da;
-  --text-muted: #a1a1ab;
-  --text-meta: #8b8b96;
-  --text-disabled: #6b6b76;
-  --accent: #4c7dff;
-  --ok: #6ee7b7;
-  --warn: #f5b94a;
-  --danger: #ff7a85;
-  --glass: rgba(17, 17, 22, 0.86);
-  --chip-hover: #2e2e38;
-  --line-hover: #3a3a45;
-  --popover: #1c1c23;
-  --scrim: rgba(0, 0, 0, 0.6);
+  /* Dark theme, tuned to stay readable from a distance: clear steps between page, card
+     and inset, brighter text, and saturated state colors. */
+  --page: #0a0b10;
+  --panel: #171a23;
+  --inset: #0f1118;
+  --surface-2: #212634;
+  --chip: #2b3142;
+  --line: #2a2f3d;
+  --line-strong: #3d4558;
+  --text-strong: #f8f9fc;
+  --text: #e2e5ed;
+  --text-muted: #bcc2d0;
+  --text-meta: #a2a9ba;
+  --text-disabled: #79819a;
+  /* One meaning per color across the app:
+     accent = scheduled, selected, main action / ok = in progress, normal, paid
+     warn = needs attention / danger = problem / gray = finished or not applicable */
+  --accent: #5b8cff;
+  --ok: #4ade9c;
+  --warn: #ffbf47;
+  --danger: #ff7480;
+  --glass: rgba(23, 26, 35, 0.9);
+  --chip-hover: #363d51;
+  --line-hover: #4d566c;
+  --popover: #1e222d;
+  --scrim: rgba(0, 0, 0, 0.62);
   /* Main action buttons and the "selected" state of menus, tabs and filters */
-  --primary-bg: var(--chip);
-  --primary-hover: var(--chip-hover);
-  --primary-text: var(--text-strong);
-  --selected-bg: var(--chip);
-  --selected-text: var(--text-strong);
+  --primary-bg: #3a66e8;
+  --primary-hover: #4d79f5;
+  --primary-text: #ffffff;
+  --selected-bg: #243561;
+  --selected-text: #cfdcff;
   --card-shadow: none;
+  /* Soft fills behind state labels */
+  --accent-soft: color-mix(in srgb, var(--accent) 24%, transparent);
+  --ok-soft: color-mix(in srgb, var(--ok) 20%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 20%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 22%, transparent);
+  --muted-soft: color-mix(in srgb, var(--text-muted) 16%, transparent);
   /* Legacy names still used by page styles */
   --brand: var(--accent);
   --ink: var(--text-strong);
@@ -75,12 +86,17 @@
   --danger: #cf2a3d;
   --glass: rgba(255, 255, 255, 0.9);
   --scrim: rgba(20, 33, 61, 0.42);
-  --primary-bg: #14213d;
-  --primary-hover: #24355f;
+  --primary-bg: #2f5bea;
+  --primary-hover: #2148c9;
   --primary-text: #ffffff;
   --selected-bg: #e4ebff;
   --selected-text: #1f44c2;
   --card-shadow: 0 1px 2px rgba(20, 33, 61, 0.04), 0 4px 12px rgba(20, 33, 61, 0.05);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --ok-soft: color-mix(in srgb, var(--ok) 14%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 15%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 13%, transparent);
+  --muted-soft: color-mix(in srgb, var(--text-muted) 13%, transparent);
 }
 * {
   box-sizing: border-box;
@@ -1976,19 +1992,23 @@ input[type="radio"] {
 }
 .badge-success {
   color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  background: var(--ok-soft);
 }
 .badge-warning {
   color: var(--warn);
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  background: var(--warn-soft);
 }
 .badge-danger {
   color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  background: var(--danger-soft);
 }
 .badge-muted {
   color: var(--text-muted);
   background: var(--chip);
+}
+.badge-accent {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .alert {
   padding: 12px 16px;
@@ -2786,19 +2806,23 @@ input[type="radio"] {
 }
 .status-ok {
   color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  background: var(--ok-soft);
 }
 .status-warn {
   color: var(--warn);
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  background: var(--warn-soft);
 }
 .status-danger {
   color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  background: var(--danger-soft);
 }
 .status-muted {
   color: var(--text-muted);
-  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  background: var(--muted-soft);
+}
+.status-accent {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .appointment-info {
   display: flex;

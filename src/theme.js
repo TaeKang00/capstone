@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 // Screen theme: "dark" (original look) or "light" (white mode).
 // The choice is saved per device; with no saved choice the device setting decides.
 const KEY = "salon-desk-theme";
-const BAR_COLOR = { dark: "#09090b", light: "#f2f5fa" };
+const BAR_COLOR = { dark: "#0a0b10", light: "#f2f5fa" };
 
 function storedTheme() {
   try {

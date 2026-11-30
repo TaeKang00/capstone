@@ -1453,6 +1453,26 @@ function Help({ data, user, navigate, onTab }) {
         </ol>
       </section>
       <div className="st-stack st-guide-side">
+        <section className="panel st-panel st-panel-tight" aria-labelledby="help-colors-title">
+          <div className="panel-head">
+            <h2 id="help-colors-title">색이 뜻하는 것</h2>
+          </div>
+          <ul className="st-colors">
+            {[
+              ["accent", "파랑", "예약, 고른 메뉴, 주요 버튼"],
+              ["success", "초록", "진행 중, 정상, 결제와 지급 완료"],
+              ["warning", "주황", "확인이 필요한 것 (방문 확인, 보충 필요, 미지급)"],
+              ["danger", "빨강", "문제가 있는 것 (품절, 환불, 미방문)"],
+              ["muted", "회색", "끝났거나 해당 없는 것"],
+            ].map(([tone, name, meaning]) => (
+              <li key={tone}>
+                <Badge tone={tone}>{name}</Badge>
+                <span className="muted">{meaning}</span>
+              </li>
+            ))}
+          </ul>
+          <span className="small muted">모든 화면에서 같은 색은 같은 뜻이에요</span>
+        </section>
         <section className="panel st-panel st-panel-tight" aria-labelledby="help-notes-title">
           <div className="panel-head">
             <h2 id="help-notes-title">알아 두면 좋아요</h2>

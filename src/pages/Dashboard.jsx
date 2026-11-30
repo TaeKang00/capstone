@@ -11,7 +11,7 @@ import { Meter, SalesWeek, StockStatus, TodayTimeline, dayNet, nowMinutes, shift
 const STATUS_TONE = {
   in_service: "ok",
   checked_in: "warn",
-  booked: "muted",
+  booked: "accent",
   completed: "muted",
   cancelled: "muted",
   no_show: "danger",
