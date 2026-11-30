@@ -35,6 +35,13 @@
   --line-hover: #3a3a45;
   --popover: #1c1c23;
   --scrim: rgba(0, 0, 0, 0.6);
+  /* Main action buttons and the "selected" state of menus, tabs and filters */
+  --primary-bg: var(--chip);
+  --primary-hover: var(--chip-hover);
+  --primary-text: var(--text-strong);
+  --selected-bg: var(--chip);
+  --selected-text: var(--text-strong);
+  --card-shadow: none;
   /* Legacy names still used by page styles */
   --brand: var(--accent);
   --ink: var(--text-strong);
@@ -47,27 +54,33 @@
 /* White mode: same tokens, light values. Chosen in the header and saved per device. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --page: #f4f5f8;
+  --page: #f2f5fa;
   --panel: #ffffff;
-  --inset: #f1f3f6;
-  --surface-2: #eaedf1;
-  --chip: #e2e6ec;
-  --chip-hover: #d6dbe3;
-  --line: #e1e5eb;
-  --line-strong: #c9cfd8;
-  --line-hover: #aeb6c2;
+  --inset: #f4f7fb;
+  --surface-2: #eaeff6;
+  --chip: #e3e9f2;
+  --chip-hover: #d5ddea;
+  --line: #e0e6ef;
+  --line-strong: #c7d0dd;
+  --line-hover: #a9b5c6;
   --popover: #ffffff;
-  --text-strong: #12151c;
-  --text: #2a2f3a;
-  --text-muted: #474e5c;
-  --text-meta: #5b6270;
-  --text-disabled: #8a909c;
+  --text-strong: #14213d;
+  --text: #2b3650;
+  --text-muted: #4a566f;
+  --text-meta: #5f6b83;
+  --text-disabled: #8d97a9;
   --accent: #2f5bea;
-  --ok: #0c8457;
-  --warn: #a35f00;
-  --danger: #d0263a;
-  --glass: rgba(255, 255, 255, 0.88);
-  --scrim: rgba(18, 21, 28, 0.38);
+  --ok: #0b8457;
+  --warn: #a85e00;
+  --danger: #cf2a3d;
+  --glass: rgba(255, 255, 255, 0.9);
+  --scrim: rgba(20, 33, 61, 0.42);
+  --primary-bg: #14213d;
+  --primary-hover: #24355f;
+  --primary-text: #ffffff;
+  --selected-bg: #e4ebff;
+  --selected-text: #1f44c2;
+  --card-shadow: 0 1px 2px rgba(20, 33, 61, 0.04), 0 4px 12px rgba(20, 33, 61, 0.05);
 }
 * {
   box-sizing: border-box;
@@ -1854,12 +1867,13 @@ a {
 }
 .btn-primary,
 .btn-primary:hover:not(:disabled) {
-  background: var(--chip);
-  border-color: var(--chip);
-  color: var(--text-strong);
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
+  color: var(--primary-text);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--chip-hover);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 .btn-secondary {
   background: transparent;
@@ -2093,8 +2107,8 @@ input[type="radio"] {
 }
 .tab.active,
 .tab[aria-current="page"] {
-  background: var(--chip);
-  color: var(--text-strong);
+  background: var(--selected-bg);
+  color: var(--selected-text);
   font-weight: 600;
   border: 0;
   box-shadow: none;
@@ -2332,8 +2346,8 @@ input[type="radio"] {
   color: var(--text-strong);
 }
 .nav-item.active {
-  background: var(--chip);
-  color: var(--text-strong);
+  background: var(--selected-bg);
+  color: var(--selected-text);
   font-weight: 600;
 }
 .nav-item.active:before {
@@ -2706,8 +2720,8 @@ input[type="radio"] {
   color: var(--text-strong);
 }
 .chip[aria-pressed="true"] {
-  background: var(--chip);
-  color: var(--text-strong);
+  background: var(--selected-bg);
+  color: var(--selected-text);
   font-weight: 600;
 }
 .appointment-grid {
@@ -2968,7 +2982,7 @@ input[type="radio"] {
 .num { font-variant-numeric: tabular-nums; }
 .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--inset); border: 1px solid var(--line); }
 .seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font: inherit; font-weight: 500; cursor: pointer; }
-.seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--chip); color: var(--text-strong); font-weight: 600; }
+.seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--selected-bg); color: var(--selected-text); font-weight: 600; }
 .switch { position: relative; width: 44px; height: 24px; flex: none; border: 0; padding: 0; border-radius: 999px; background: var(--line-strong); cursor: pointer; transition: background .15s; }
 .switch:after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 999px; background: var(--text-strong); transition: transform .15s; }
 .switch[aria-checked="true"] { background: var(--accent); }
@@ -2982,7 +2996,7 @@ input[type="radio"] {
 .pick-card[aria-checked="true"], .pick-card[aria-pressed="true"] { border-color: var(--accent); }
 .pick-card:disabled { opacity: .35; cursor: not-allowed; }
 .time-chip { height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
-.time-chip[aria-checked="true"], .time-chip[aria-pressed="true"] { background: var(--chip); border-color: var(--chip); color: var(--text-strong); font-weight: 600; }
+.time-chip[aria-checked="true"], .time-chip[aria-pressed="true"] { background: var(--selected-bg); border-color: var(--selected-bg); color: var(--selected-text); font-weight: 600; }
 .list-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; border-radius: 12px; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer; }
 .list-row:hover { background: var(--surface-2); }
 .list-row[aria-current="true"], .list-row[aria-selected="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
@@ -3417,3 +3431,6 @@ body { font-size: 16px; line-height: 24px; }
 .modal-body :is(h2, h3) { font-size: 16px !important; line-height: 24px !important; font-weight: 600; }
 .pay-empty-box { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 12px; background: var(--inset); color: var(--text); }
 .pay-empty-box .muted { color: var(--text-meta); font-size: 14px; line-height: 20px; }
+
+/* Soft depth for cards; only the white theme sets a shadow */
+.card, .panel, .home-stat { box-shadow: var(--card-shadow); }

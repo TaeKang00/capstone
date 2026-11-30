@@ -2479,6 +2479,12 @@ function PurchaseSummary({ orders }) {
   const suppliers = [...bySupplier.values()].sort((a, b) => b.amount - a.amount);
   const items = [...byItem.values()].sort((a, b) => b.amount - a.amount);
   const sum = (rows, key) => rows.reduce((s, r) => s + r[key], 0);
+  const totalAmount = sum(suppliers, "amount");
+  const totalPaid = sum(suppliers, "paid");
+  const totalBalance = sum(suppliers, "balance");
+  const share = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
+  const maxSupplier = Math.max(1, ...suppliers.map((row) => row.amount));
+  const maxItem = Math.max(1, ...items.map((row) => row.amount));
   return (
     <section className="panel po-master">
       <div className="po-filters">
@@ -2501,100 +2507,119 @@ function PurchaseSummary({ orders }) {
         발주일 기준이고 취소한 발주는 빼요. 금액은 미입고 잔량 취소와 거래처
         반품을 뺀 정산 금액이에요
       </p>
-      <h2 className="po-summary-title">거래처별 매입</h2>
       {suppliers.length ? (
-        <div className="table-wrap">
-          <table className="table commerce-table commerce-mobile-cards po-table">
-            <thead>
-              <tr>
-                <th>거래처</th>
-                <th className="numeric">발주 건수</th>
-                <th className="numeric">발주액</th>
-                <th className="numeric">지급액</th>
-                <th className="numeric">미지급</th>
-              </tr>
-            </thead>
-            <tbody>
-              {suppliers.map((s) => (
-                <tr key={s.name}>
-                  <td>
-                    <strong>{s.name}</strong>
-                  </td>
-                  <td data-label="발주 건수" className="numeric">
-                    {s.count}건
-                  </td>
-                  <td data-label="발주액" className="numeric">
-                    <Money value={s.amount} />
-                  </td>
-                  <td data-label="지급액" className="numeric">
-                    <Money value={s.paid} />
-                  </td>
-                  <td data-label="미지급" className="numeric">
-                    <strong>
-                      <Money value={s.balance} />
-                    </strong>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td>합계</td>
-                <td className="numeric">{sum(suppliers, "count")}건</td>
-                <td className="numeric">
-                  <Money value={sum(suppliers, "amount")} />
-                </td>
-                <td className="numeric">
-                  <Money value={sum(suppliers, "paid")} />
-                </td>
-                <td className="numeric">
-                  <Money value={sum(suppliers, "balance")} />
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+        <>
+          <div className="home-stats pos-tiles">
+            <div className="home-stat">
+              <span className="home-stat-label">발주액</span>
+              <strong className="home-stat-value">
+                <Money value={totalAmount} />
+              </strong>
+              <span className="small muted">발주 {sum(suppliers, "count")}건</span>
+            </div>
+            <div className="home-stat">
+              <span className="home-stat-label">지급한 금액</span>
+              <strong className="home-stat-value">
+                <Money value={totalPaid} />
+              </strong>
+              <span className="small muted">발주액의 {share(totalPaid, totalAmount)}%</span>
+            </div>
+            <div className={`home-stat${totalBalance > 0 ? " pos-tile-warn" : ""}`}>
+              <span className="home-stat-label">아직 안 준 금액</span>
+              <strong className="home-stat-value">
+                <Money value={totalBalance} />
+              </strong>
+              <span className="small muted">
+                {totalBalance > 0 ? `발주액의 ${share(totalBalance, totalAmount)}%` : "모두 지급했어요"}
+              </span>
+            </div>
+          </div>
+          <div className="pos-columns">
+            <section className="pos-card" aria-labelledby="pos-supplier-title">
+              <div className="pos-card-head">
+                <h2 id="pos-supplier-title" className="po-summary-title">
+                  거래처별 매입
+                </h2>
+                <ul className="pos-legend" aria-hidden="true">
+                  <li>
+                    <span className="pos-swatch pos-paid" />
+                    지급
+                  </li>
+                  <li>
+                    <span className="pos-swatch pos-unpaid" />
+                    미지급
+                  </li>
+                </ul>
+              </div>
+              <ul className="pos-list">
+                {suppliers.map((s) => (
+                  <li key={s.name}>
+                    <div className="pos-row-top">
+                      <span className="pos-name">
+                        <strong>{s.name}</strong>
+                        <span className="small muted">{s.count}건</span>
+                      </span>
+                      <strong className="num">
+                        <Money value={s.amount} />
+                      </strong>
+                    </div>
+                    <div
+                      className="pos-bar"
+                      style={{ width: `${Math.max(4, (s.amount / maxSupplier) * 100)}%` }}
+                      role="img"
+                      aria-label={`${s.name} 지급 ${s.paid.toLocaleString("ko-KR")}원, 미지급 ${s.balance.toLocaleString("ko-KR")}원`}
+                    >
+                      {s.paid > 0 && <span className="pos-paid" style={{ flexGrow: s.paid }} />}
+                      {s.balance > 0 && <span className="pos-unpaid" style={{ flexGrow: s.balance }} />}
+                    </div>
+                    <div className="pos-row-sub small">
+                      <span className="muted">
+                        지급 <span className="num">{s.paid.toLocaleString("ko-KR")}원</span>
+                      </span>
+                      <span className={s.balance > 0 ? "pos-due" : "muted"}>
+                        미지급 <span className="num">{s.balance.toLocaleString("ko-KR")}원</span>
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="pos-card" aria-labelledby="pos-item-title">
+              <div className="pos-card-head">
+                <h2 id="pos-item-title" className="po-summary-title">
+                  품목별 매입
+                </h2>
+                <span className="small muted">금액이 큰 순서</span>
+              </div>
+              <ul className="pos-list">
+                {items.map((it) => (
+                  <li key={it.name}>
+                    <div className="pos-row-top">
+                      <span className="pos-name">
+                        <strong>{it.name}</strong>
+                        <span className="small muted">
+                          {it.quantity}개
+                          {it.unit !== "개" ? `, 모두 ${quantity(it.volume)}${it.unit}` : ""}
+                        </span>
+                      </span>
+                      <strong className="num">
+                        <Money value={it.amount} />
+                      </strong>
+                    </div>
+                    <div className="pos-track" aria-hidden="true">
+                      <span style={{ width: `${Math.max(2, (it.amount / maxItem) * 100)}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </>
       ) : (
         <EmptyState
           title="기간 안에 발주가 없어요"
           description="조회 기간을 바꿔 보세요"
         />
-      )}
-      {items.length > 0 && (
-        <>
-          <h2 className="po-summary-title">품목별 매입</h2>
-          <div className="table-wrap">
-            <table className="table commerce-table commerce-mobile-cards po-table">
-              <thead>
-                <tr>
-                  <th>품목</th>
-                  <th className="numeric">수량</th>
-                  <th className="numeric">총 용량</th>
-                  <th className="numeric">금액</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((it) => (
-                  <tr key={it.name}>
-                    <td>
-                      <strong>{it.name}</strong>
-                    </td>
-                    <td data-label="수량" className="numeric">
-                      {it.quantity}개
-                    </td>
-                    <td data-label="총 용량" className="numeric">
-                      {quantity(it.volume)}
-                      {it.unit}
-                    </td>
-                    <td data-label="금액" className="numeric">
-                      <Money value={it.amount} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
       )}
     </section>
   );

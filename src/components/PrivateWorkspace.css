@@ -224,8 +224,8 @@
   font-weight: 500;
 }
 .private-workspace-navigation button[aria-current="page"] {
-  background: var(--chip);
-  color: var(--text-strong);
+  background: var(--selected-bg);
+  color: var(--selected-text);
   font-weight: 600;
 }
 .private-workspace-content {
