@@ -36,7 +36,13 @@ test("seed:demo fills a fresh store through the real action rules and refuses to
   const { data } = readState(db);
   db.close();
   assert.equal(data.staff.length, 6);
-  assert.equal(data.customers.length, 15);
+  assert.equal(data.customers.length, 20);
+  assert.equal(data.store.monthlyGoal, 8000000);
+  const { lapsedCustomers } = await import("../src/pages/insights.js");
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+  const overdue = lapsedCustomers(data, today).map((row) => row.customer.name);
+  for (const name of ["송미라", "권태윤", "노은별", "배준서", "엄지안"])
+    assert.ok(overdue.includes(name), `${name} is overdue for a visit`);
   assert.ok(data.transactions.length > 100);
   assert.equal(data.refunds.length, 1);
   assert.equal(data.purchaseOrders.length, 3);

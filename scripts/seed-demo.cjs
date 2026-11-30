@@ -40,6 +40,62 @@ function dispatch(data, type, payload, ctx) {
   return applyOperation(data, type, payload, ctx);
 }
 
+// Extra sample records for the home insight cards: a monthly sales goal, and customers who
+// used to come on a steady cycle and are now overdue. Safe to run on a store that already
+// has the sample data: anything already present is skipped.
+const LAPSED = [
+  // name, phone, memo, service, usual gap in days, days since the last visit
+  ["송미라", "010-3344-7001", "커트 4주마다", "커트", 28, 70],
+  ["권태윤", "010-3344-7002", "", "두피 케어", 35, 58],
+  ["노은별", "010-3344-7003", "드라이 자주 받음", "드라이", 21, 41],
+  ["배준서", "010-3344-7004", "", "커트", 42, 63],
+  ["엄지안", "010-3344-7005", "", "커트", 28, 38],
+];
+function addExtras(input, owner, today) {
+  let data = input;
+  let steps = 0;
+  const failures = [];
+  const notes = [];
+  const run = (type, payload, date, minutes = 11 * 60) => {
+    try {
+      data = dispatch(data, type, payload, { actor: owner, today: date, now: at(date, minutes), requestId: randomUUID() });
+      steps += 1;
+      return true;
+    } catch (error) {
+      failures.push(`${type} (${date}): ${error.message}`);
+      return false;
+    }
+  };
+  if (!data.store.monthlyGoal && run("store.save", { ...data.store, monthlyGoal: 8000000 }, today))
+    notes.push("월 매출 목표 800만원");
+  const designers = data.staff.filter((s) => s.status === "active" && s.role === "designer");
+  let added = 0;
+  LAPSED.forEach(([name, phone, memo, serviceName, gap, since], index) => {
+    if (data.customers.some((c) => c.phone === phone)) return;
+    const service =
+      data.services.find((s) => s.active && s.name === serviceName) ||
+      data.services.find((s) => s.active && !(s.materials || []).length);
+    if (!service) return;
+    const staffId = (designers[index % Math.max(1, designers.length)] || {}).id || owner.staffId;
+    // Four visits one usual gap apart, the last one `since` days ago; closed days move a day earlier.
+    const visits = [3, 2, 1, 0].map((k) => {
+      let date = shift(today, -(since + gap * k));
+      while ((data.store.closedWeekdays || []).includes(weekday(date))) date = shift(date, -1);
+      return date;
+    });
+    if (!run("customer.save", { name, phone, warning: "", memo }, visits[0], 600)) return;
+    const customerId = data.customers[data.customers.length - 1].id;
+    for (const date of visits)
+      run("payment.create", {
+        customerId, staffId, lines: [{ type: "service", refId: service.id, quantity: 1 }],
+        discount: 0, method: index % 3 === 0 ? "cash" : "card", reference: "", notes: "",
+      }, date, 11 * 60 + index * 30);
+    added += 1;
+  });
+  if (added) notes.push(`재방문이 늦어진 손님 ${added}명`);
+  return { data, steps, failures, notes };
+}
+
 function main() {
   if (process.env.NODE_ENV === "production")
     throw new Error("예시 데이터는 로컬에서만 넣을 수 있어요.");
@@ -70,6 +126,19 @@ function main() {
           }, { actor: owner, today: seoulToday(), now: new Date().toISOString(), requestId: randomUUID() });
         transaction(db, () => writeState(db, data, state.version + 1));
         console.log(`메모에 남아 있던 '${MARK}' 표시를 ${tagged.length}명에게서 지웠어요.`);
+      }
+      // Stores seeded before the insight cards existed get just the new pieces.
+      const fresh = readState(db);
+      const extras = addExtras(
+        fresh.data,
+        { id: ownerRow.id, name: ownerRow.name, role: "owner", staffId: ownerRow.staff_id },
+        seoulToday(),
+      );
+      if (extras.steps && !extras.failures.length) {
+        transaction(db, () => writeState(db, extras.data, fresh.version + extras.steps));
+        console.log(`예시 데이터에 새 자료를 더했어요: ${extras.notes.join(", ")}`);
+        console.log("브라우저를 새로고침하면 보여요.");
+        return;
       }
       throw new Error("이미 예시 데이터가 들어 있어요. 한 번 더 넣으려면 --again을 붙여 주세요.");
     }
@@ -357,6 +426,11 @@ function main() {
       if (run("payroll.finalize", { id: record.id }, `${today.slice(0, 7)}-03`, 660))
         run("payroll.paid", { id: record.id, paidDate: `${today.slice(0, 7)}-05` }, `${today.slice(0, 7)}-05`, 600);
     }
+
+    const extras = addExtras(data, owner, today);
+    data = extras.data;
+    version += extras.steps;
+    failures.push(...extras.failures);
 
     transaction(db, () => writeState(db, data, version));
     console.log("예시 데이터를 넣었어요.");
