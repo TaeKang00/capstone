@@ -3434,3 +3434,39 @@ body { font-size: 16px; line-height: 24px; }
 
 /* Soft depth for cards; only the white theme sets a shadow */
 .card, .panel, .home-stat { box-shadow: var(--card-shadow); }
+
+/* Table rows read as separate bars so each record is easy to tell apart */
+.table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+.table tbody td,
+.table tbody th {
+  background: var(--inset);
+}
+.table tbody tr > :first-child {
+  border-radius: 10px 0 0 10px;
+}
+.table tbody tr > :last-child {
+  border-radius: 0 10px 10px 0;
+}
+.table tbody tr:hover td,
+.table tbody tr:hover th {
+  background: var(--surface-2);
+}
+/* A table sitting on an inset surface uses the panel color for its rows instead */
+.inset .table tbody td,
+.inset .table tbody th {
+  background: var(--panel);
+}
+@media (max-width: 600px) {
+  /* Phones stack these tables into cards with their own dividers */
+  .commerce-mobile-cards {
+    border-spacing: 0;
+  }
+  .commerce-mobile-cards tbody td,
+  .commerce-mobile-cards tbody tr:hover td {
+    background: transparent;
+    border-radius: 0;
+  }
+}
