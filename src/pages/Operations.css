@@ -1582,3 +1582,28 @@ button.ops-record.is-compact:hover {
 .ops-cycle-main strong { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--text-strong); }
 .ops-cycle-item { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px; }
 .ops-cycle-item strong { font-weight: 600; color: var(--text-strong); }
+
+/* Customer treatment photos */
+.cph { gap: 16px; }
+.cph-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cph-head .btn { min-height: 40px; }
+.cph-groups { display: flex; flex-direction: column; gap: 16px; }
+.cph-group { display: flex; flex-direction: column; gap: 8px; }
+.cph-day { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-strong); }
+.cph-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.cph-grid li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cph-thumb { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--inset); }
+.cph-thumb:hover { border-color: var(--accent); }
+.cph-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cph-kind { position: absolute; top: 8px; left: 8px; min-width: 28px; padding: 2px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; background: var(--panel); color: var(--text-strong); }
+.cph-kind.cph-after { background: var(--accent); color: #fff; }
+.cph-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cph-form { display: flex; flex-direction: column; gap: 16px; }
+.cph-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 180px; border: 1px dashed var(--line-hover); border-radius: 12px; background: var(--inset); color: var(--text); font: inherit; }
+.cph-drop:hover { border-color: var(--accent); }
+.cph-drop strong { color: var(--text-strong); }
+.cph-preview { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cph-preview img { max-width: 100%; max-height: 320px; border-radius: 12px; }
+.cph-kinds { display: flex; gap: 8px; }
+.cph-view { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cph-view img { max-width: 100%; max-height: 70vh; border-radius: 12px; }

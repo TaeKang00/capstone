@@ -21,6 +21,7 @@ function openDatabase(filename) {
     PRAGMA user_version=2;`);
   require("./procurement-db.cjs").initialize(db);
   require("./recovery.cjs").initialize(db);
+  require("./photos.cjs").initialize(db);
   const sessionColumns = new Set(
     db
       .prepare("PRAGMA table_info(sessions)")

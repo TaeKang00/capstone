@@ -21,6 +21,7 @@ import {
 import "./Operations.css";
 import { Columns, HBars } from "../components/Charts";
 import { visitCycle, visitDays, weeksLabel } from "./insights";
+import CustomerPhotos from "./CustomerPhotos";
 import { Icon } from "../components/Icon.jsx";
 import { useViewState } from "../components/ViewState.jsx";
 
@@ -219,6 +220,7 @@ function CustomerDetail({
   onEdit,
   onArchive,
   navigate,
+  notify,
   compact = false,
 }) {
   const [showAll, setShowAll] = useState(false);
@@ -456,6 +458,7 @@ function CustomerDetail({
         {!compact && archive}
       </div>
       {compact && info}
+      <CustomerPhotos customer={customer} user={user} notify={notify} />
       <div className="panel ops-records">
         <h3 className="ops-panel-title">방문 기록</h3>
         {records.length ? (
@@ -885,6 +888,7 @@ export default function Customers({
               data={data}
               user={user}
               summary={stats.get(current.id)}
+              notify={notify}
               compact={phone}
               onEdit={() => setEditor(current)}
               onArchive={() => {

@@ -1073,6 +1073,74 @@ function createApp(options = {}) {
       next(e);
     }
   });
+  // Customer treatment photos. Any signed-in staff member can view and add them;
+  // the uploader, a manager or the owner can delete.
+  const photos = require("./photos.cjs");
+  const photoCustomer = (id) => {
+    const customer = (readState(db).data.customers || []).find((row) => row.id === id);
+    if (!customer) throw problem(404, "NOT_FOUND", "고객을 찾을 수 없습니다.");
+    return customer;
+  };
+  const photoFail = (status, code, message) => {
+    throw problem(status, code, message);
+  };
+  app.get("/api/customers/:id/photos", (req, res, next) => {
+    try {
+      privacy.requireWork(req);
+      res.json({ photos: photos.list(db, photoCustomer(req.params.id).id) });
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.post("/api/customers/:id/photos", (req, res, next) => {
+    try {
+      const user = privacy.requireWork(req);
+      const customer = photoCustomer(req.params.id);
+      if (customer.archived)
+        throw problem(409, "CUSTOMER_ARCHIVED", "보관한 고객에는 사진을 올릴 수 없습니다.");
+      photos.add(db, {
+        customerId: customer.id,
+        kind: req.body?.kind,
+        takenOn: req.body?.takenOn,
+        note: req.body?.note,
+        dataUrl: req.body?.dataUrl,
+        actor: actorFor(user),
+        today: today(),
+        fail: photoFail,
+      });
+      audit(db, actorFor(user), "customer.photo", `${customer.name} 시술 사진 추가`);
+      res.status(201).json({ photos: photos.list(db, customer.id) });
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.get("/api/photos/:id", (req, res, next) => {
+    try {
+      privacy.requireWork(req);
+      const row = photos.read(db, req.params.id);
+      if (!row) throw problem(404, "NOT_FOUND", "사진을 찾을 수 없습니다.");
+      res.setHeader("Content-Type", row.mime);
+      res.setHeader("Cache-Control", "private, no-store");
+      res.send(Buffer.from(row.data));
+    } catch (e) {
+      next(e);
+    }
+  });
+  app.delete("/api/photos/:id", (req, res, next) => {
+    try {
+      const user = privacy.requireWork(req);
+      const row = photos.read(db, req.params.id);
+      if (!row) throw problem(404, "NOT_FOUND", "사진을 찾을 수 없습니다.");
+      if (row.created_by !== actorFor(user).id && !["owner", "manager"].includes(user.role))
+        throw problem(403, "FORBIDDEN", "내가 올린 사진만 지울 수 있습니다.");
+      photos.remove(db, row.id);
+      const customer = (readState(db).data.customers || []).find((c) => c.id === row.customer_id);
+      audit(db, actorFor(user), "customer.photo", `${customer?.name || "고객"} 시술 사진 삭제`);
+      res.json({ photos: photos.list(db, row.customer_id) });
+    } catch (e) {
+      next(e);
+    }
+  });
   app.get("/api/export", (req, res, next) => {
     try {
       privacy.requireOwner(req);
