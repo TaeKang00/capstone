@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
-// Screen theme: "dark" (original look) or "light" (white mode).
-// The choice is saved per device; with no saved choice the device setting decides.
+// Screen theme: "dark" (the default) or "light" (white mode).
+// The app always starts in dark mode until someone picks white mode on that device;
+// the choice is then saved per device.
 const KEY = "salon-desk-theme";
 const BAR_COLOR = { dark: "#0a0b10", light: "#f2f5fa" };
 
@@ -14,13 +15,6 @@ function storedTheme() {
   }
 }
 
-function systemTheme() {
-  return typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: light)").matches
-    ? "light"
-    : "dark";
-}
-
 export function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -28,27 +22,13 @@ export function applyTheme(theme) {
 }
 
 export function initTheme() {
-  applyTheme(storedTheme() || systemTheme());
+  applyTheme(storedTheme() || "dark");
 }
 
 export function useTheme() {
   const [theme, setTheme] = useState(() =>
     document.documentElement.dataset.theme === "light" ? "light" : "dark",
   );
-
-  // Follow the device setting until someone picks a mode here.
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return undefined;
-    const query = window.matchMedia("(prefers-color-scheme: light)");
-    const onChange = () => {
-      if (storedTheme()) return;
-      const next = query.matches ? "light" : "dark";
-      applyTheme(next);
-      setTheme(next);
-    };
-    query.addEventListener?.("change", onChange);
-    return () => query.removeEventListener?.("change", onChange);
-  }, []);
 
   const toggle = useCallback(() => {
     setTheme((current) => {

@@ -9,9 +9,10 @@ async function shot(page, name) {
 }
 
 test.describe("화면 테마", () => {
-  test.use({ colorScheme: "dark" });
+  // The device asks for a light screen, but the app still starts in dark mode.
+  test.use({ colorScheme: "light" });
 
-  test("기기 설정을 따르고, 헤더 버튼으로 바꾼 모드는 새로고침 뒤에도 유지된다", async ({ page }) => {
+  test("다크 모드로 시작하고, 헤더 버튼으로 바꾼 모드는 새로고침 뒤에도 유지된다", async ({ page }) => {
     await setupOwner(page);
     const root = page.locator("html");
     await expect(root).toHaveAttribute("data-theme", "dark");
