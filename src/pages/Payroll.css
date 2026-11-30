@@ -1194,3 +1194,29 @@
 .pay-form input.pay-entry-name { border: 1px solid transparent !important; background: transparent !important; }
 .pay-form input.pay-entry-name:hover { border-color: var(--line) !important; }
 .pay-form input.pay-entry-name:focus { border-color: var(--accent) !important; background: var(--inset) !important; }
+
+/* ===== Simple payroll (default for small shops) ===== */
+.pays-page { display: flex; flex-direction: column; gap: 24px; }
+.pays-page .home-stats { margin-bottom: 0; }
+.pays-month { display: inline-flex; align-items: center; gap: 8px; }
+.pays-month strong { min-width: 110px; text-align: center; color: var(--text-strong); font-weight: 600; }
+.pays-month .icon-btn { border: 1px solid var(--line-strong); }
+.pays-scroll { overflow-x: auto; }
+.pays-table { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+.pays-table thead th { padding: 8px 10px; text-align: left; font-weight: 500; color: var(--text-meta); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.pays-table tbody th, .pays-table tbody td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; color: var(--text); }
+.pays-table tbody th { display: flex; flex-direction: column; gap: 2px; font-weight: 400; border-bottom: 0; }
+.pays-table tbody tr { border-bottom: 1px solid var(--line); }
+.pays-table tbody th strong, .pays-table td strong { color: var(--text-strong); font-weight: 600; }
+.pays-muted { color: var(--text-meta); }
+.pays-sub { display: block; }
+.pays-input { display: inline-flex; align-items: center; gap: 6px; color: var(--text-meta); }
+.pays-table .pays-input input { flex: none; width: 148px; min-width: 0; height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--inset); color: var(--text-strong); font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
+.pays-table td:nth-child(4) .pays-input input { width: 64px; }
+.pays-table tbody th { min-width: 96px; white-space: nowrap; }
+.pays-table tbody td { white-space: nowrap; }
+.pays-page .home-stat-value { white-space: nowrap; font-size: clamp(24px, 2.6vw, 40px); }
+.pays-input input:disabled { opacity: 0.6; }
+.pays-actions { white-space: nowrap; text-align: right !important; }
+.pays-actions .btn { min-height: 40px; margin-left: 6px; }
+.pays-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }

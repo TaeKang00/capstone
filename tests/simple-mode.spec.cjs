@@ -45,3 +45,62 @@ test("기본(간편) 화면은 고급 메뉴를 숨기고, 오늘 화면에 목�
   await expect(settingTabs.getByRole("button", { name: "변경 기록", exact: true })).toBeVisible();
   expect(today()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
+
+test("간편 급여는 직원별 한 줄로 저장하고 지급 완료까지 기록한다", async ({ page }) => {
+  await setupOwner(page, { advanced: false });
+  const admin = await adminState(page);
+  const owner = admin.data.staff[0];
+  const service = (await adminAction(page, "service.save", { name: "급여 확인 펌", price: 200000, duration: 60, materials: [], active: true })).data.services[0];
+  await action(page, "payment.create", {
+    guestName: "급여 손님", staffId: owner.id,
+    lines: [{ type: "service", refId: service.id, quantity: 1 }], discount: 0, method: "card", reference: "", notes: "",
+  });
+  await page.reload();
+  await unlockOwner(page);
+  await page.getByRole("navigation", { name: "원장 관리 메뉴" }).getByRole("button", { name: /^급여/ }).click();
+  await expect(page.getByRole("heading", { name: /월 지급 기록$/ })).toBeVisible();
+  const row = page.getByRole("row", { name: new RegExp(owner.name) });
+  await expect(row).toContainText("200,000원");
+  await page.getByLabel(`${owner.name} 기본급`).fill("2000000");
+  await page.getByLabel(`${owner.name} 인센티브 비율`).fill("10");
+  await page.getByLabel(`${owner.name} 공제 합계`).fill("100000");
+  await expect(row).toContainText("20,000원");
+  await expect(row).toContainText("1,920,000원");
+  await page.getByRole("button", { name: `${owner.name} 급여 저장`, exact: true }).click();
+  await expect(row).toContainText("작성 중");
+  await page.getByRole("button", { name: `${owner.name} 급여 지급 완료`, exact: true }).click();
+  await expect(row).toContainText("지급 완료");
+  const record = (await adminState(page)).data.payroll[0];
+  expect(record.status).toBe("paid");
+  expect(record.netPay).toBe(1920000);
+  expect(record.commission).toBe(20000);
+});
+
+test("발주 등록에서 최근 발주를 불러오고, 간편 화면에서는 한 번에 지급 완료로 표시한다", async ({ page }) => {
+  await setupOwner(page, { advanced: false });
+  let r = await action(page, "supplier.save", { name: "다시 시킬 거래처", contact: "", phone: "", note: "", active: true });
+  const supplierId = r.data.suppliers[0].id;
+  r = await action(page, "inventory.item", { name: "다시 시킬 샴푸", kind: "판매 상품", unit: "개", min: 5, price: 10000, purchasePrice: 5000, supplierId, active: true });
+  const item = r.data.items[0];
+  await action(page, "purchase.create", { supplierId, date: today(), lines: [{ itemId: item.id, quantity: 7, unitCost: 4800 }] });
+  await page.reload();
+  await goTo(page, "발주 · 거래처");
+  await page.getByRole("button", { name: "발주 등록", exact: true }).first().click();
+  const dialog = page.getByRole("dialog", { name: "발주 등록", exact: true });
+  await dialog.getByRole("button", { name: /다시 시킬 거래처 .* 발주 불러오기/ }).click();
+  await expect(dialog.getByRole("status")).toContainText("1품목을 담았어요");
+  await expect(dialog.getByLabel("발주 거래처", { exact: true })).toHaveValue(supplierId);
+  await expect(dialog).toContainText("33,600");
+  await dialog.getByRole("button", { name: "발주 저장", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const orders = (await adminState(page)).data.purchaseOrders;
+  expect(orders).toHaveLength(2);
+  expect(orders[1].lines.map((l) => [l.itemId, l.quantity, l.unitCost])).toEqual([[item.id, 7, 4800]]);
+
+  await page.getByRole("button", { name: /다시 시킬 거래처 .* 발주 상세/ }).first().click();
+  await expect(page.getByRole("button", { name: "분할 지급과 환급", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "발주서 인쇄", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "지급 완료로 표시", exact: true }).click();
+  await expect(page.getByText("지급 완료로 표시했어요")).toBeVisible();
+  expect((await adminState(page)).data.purchaseOrders.filter((o) => o.paid)).toHaveLength(1);
+});

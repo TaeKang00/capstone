@@ -153,6 +153,7 @@ export default function Purchases({
     (o) => !["delivered", "cancelled"].includes(status(o, receipts)),
   ).length;
   const orderNo = (o) => orders.indexOf(o) + 1;
+  const [payBusy, setPayBusy] = useState(false);
   const saved = () => {
     setDialog(null);
     notify("저장했습니다.");
@@ -408,6 +409,24 @@ export default function Purchases({
                 onAction={(kind, receiptId) =>
                   setDialog({ kind, id: selected.id, receiptId })
                 }
+                payBusy={payBusy}
+                onPaidToday={async () => {
+                  setPayBusy(true);
+                  try {
+                    await runAction("purchase.payment", {
+                      id: selected.id,
+                      paid: true,
+                      paidDate: todayInSeoul(),
+                      reference: "",
+                      reason: "지급 완료로 표시",
+                    });
+                    notify("지급 완료로 표시했어요");
+                  } catch (err) {
+                    notify(err.message, "danger");
+                  } finally {
+                    setPayBusy(false);
+                  }
+                }}
               />
             ) : (
               <aside className="panel po-detail po-detail-empty">
@@ -757,6 +776,33 @@ function OrderForm({ data, runAction, onClose, onSaved }) {
     setSelected((old) => ({ ...old, [id]: { ...old[id], [key]: v } }));
     setDirty(true);
   };
+  // Recent orders to reuse: the chosen supplier's, or the latest of any supplier before one is chosen.
+  const recentOrders = [...(data.purchaseOrders || [])]
+    .filter((o) => !o.cancelled && (!form.supplierId || o.supplierId === form.supplierId))
+    .filter((o) => (data.suppliers || []).some((sup) => sup.id === o.supplierId && sup.active))
+    .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)))
+    .slice(0, 3);
+  const [reused, setReused] = useState("");
+  const reuseOrder = (order) => {
+    const next = {};
+    let skipped = 0;
+    for (const line of order.lines) {
+      const item = data.items.find((i) => i.id === line.itemId && i.active !== false);
+      if (!item) skipped += 1;
+      else next[item.id] = { quantity: line.quantity, unitCost: line.unitCost };
+    }
+    setForm((f) => ({ ...f, supplierId: order.supplierId }));
+    setSelected(next);
+    setScope("supplier");
+    setSearch("");
+    setCategory("");
+    setDirty(true);
+    setReused(
+      `${dateLabel(order.date)} 발주의 ${Object.keys(next).length}품목을 담았어요. 수량과 단가는 아래에서 고칠 수 있어요${
+        skipped ? `. 지금은 쓰지 않는 ${skipped}품목은 뺐어요` : ""
+      }`,
+    );
+  };
   const count = Object.keys(selected).length;
   const amount = Object.values(selected).reduce(
     (s, l) => s + Number(l.quantity) * Number(l.unitCost),
@@ -859,6 +905,46 @@ function OrderForm({ data, runAction, onClose, onSaved }) {
             <div className="alert">
               거래처 탭에서 사용 중인 거래처를 먼저 등록하세요
             </div>
+          )}
+          {recentOrders.length > 0 && (
+            <section className="po-recent" aria-labelledby="po-recent-title">
+              <div className="po-recent-head">
+                <h3 id="po-recent-title">최근 발주 불러오기</h3>
+                <span className="small muted">
+                  {form.supplierId ? "이 거래처의 지난 발주예요" : "누르면 거래처와 품목을 한 번에 담아요"}
+                </span>
+              </div>
+              <ul className="po-recent-list">
+                {recentOrders.map((o) => (
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      className="po-recent-item"
+                      onClick={() => reuseOrder(o)}
+                      aria-label={`${o.supplierName} ${dateLabel(o.date)} 발주 불러오기, ${itemsLabel(o)}`}
+                    >
+                      <span className="po-recent-main">
+                        <strong>{o.supplierName}</strong>
+                        <span className="small muted">
+                          {dateLabel(o.date)}, {itemsLabel(o)}
+                        </span>
+                      </span>
+                      <span className="po-recent-side">
+                        <span className="num">
+                          <Money value={o.lines.reduce((sum, l) => sum + l.quantity * l.unitCost, 0)} />
+                        </span>
+                        <span className="po-recent-cta">그대로 담기</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {reused && (
+                <p className="small po-recent-note" role="status">
+                  {reused}
+                </p>
+              )}
+            </section>
           )}
           {form.supplierId ? (
             <section className="po-pick-section" aria-labelledby="po-pick-title">
@@ -1135,6 +1221,8 @@ function OrderPanel({
   canManage,
   onClose,
   onAction,
+  onPaidToday,
+  payBusy,
 }) {
   const titleId = useId();
   const moreId = useId();
@@ -1294,13 +1382,15 @@ function OrderPanel({
                     배송 시작 기록
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="pob-outline-btn"
-                  onClick={() => onAction("settlement")}
-                >
-                  분할 지급과 환급
-                </button>
+                {store?.advanced && (
+                  <button
+                    type="button"
+                    className="pob-outline-btn"
+                    onClick={() => onAction("settlement")}
+                  >
+                    분할 지급과 환급
+                  </button>
+                )}
                 {hasPending && (
                   <button
                     type="button"
@@ -1436,11 +1526,17 @@ function OrderPanel({
             발주서 인쇄
           </Button>
         )}
-        {canManage && !o.cancelled && due > 0 && (
-          <Button variant="secondary" onClick={() => onAction("payment")}>
-            대금 지급 기록
-          </Button>
-        )}
+        {canManage && !o.cancelled && due > 0 &&
+          (store?.advanced || paidAmount(o) > 0 ? (
+            <Button variant="secondary" onClick={() => onAction("payment")}>
+              대금 지급 기록
+            </Button>
+          ) : (
+            // Simple mode: one tap marks the whole order as paid today.
+            <Button variant="secondary" busy={payBusy} onClick={onPaidToday}>
+              지급 완료로 표시
+            </Button>
+          ))}
         {hasPending && (
           <Button variant="primary" onClick={() => onAction("receive")}>
             입고 수량 입력

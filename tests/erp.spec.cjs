@@ -29,6 +29,11 @@ async function login(page, email = EMAIL, password = PASSWORD) {
   await page.getByRole('button', { name: '로그인', exact: true }).click();
   await expect(page.getByRole('heading', { name: '로그인' })).toBeHidden();
 }
+// Full payslips and the change log are advanced features; these tests cover them, so turn them on.
+async function advancedOn(page) {
+  const { data } = await adminState(page);
+  if (!data.store.advanced) await adminAction(page, 'store.save', { ...data.store, advanced: true });
+}
 async function closeDialog(page) { await page.getByRole('dialog').getByRole('button', { name: '닫기', exact: true }).first().click(); }
 async function catalog(page, tag, { material = false, product = false } = {}) {
   let result = await adminAction(page, 'staff.save', { name: `${tag} 디자이너`, phone: '', role: 'designer', status: 'active', workingDays: [0, 1, 2, 3, 4, 5, 6], startMinutes: 600, endMinutes: 1200, breakStart: null, breakEnd: null });
@@ -152,8 +157,9 @@ test('고객 주의사항과 예약 수납·정정·부분 환불이 연결되�
 });
 
 test('급여명세서를 작성·확정·지급 처리하고 출력할 수 있다', async ({ page }) => {
-  await ensureSetup(page); await login(page);
+  await ensureSetup(page); await login(page); await advancedOn(page);
   const { staff } = await catalog(page, '급여');
+  await page.reload();
   await nav(page, '급여명세');
   await page.getByRole('button', { name: '명세서 작성', exact: true }).click();
   let dialog = page.getByRole('dialog', { name: '명세서 작성', exact: true });
@@ -282,13 +288,10 @@ test('모바일 메뉴와 키보드 모달은 입력을 지키고 화면이 옆�
 });
 
 test('매장 운영 설정과 시술 가격을 저장하고 다시 접속해도 유지한다', async ({ page }) => {
-  await ensureSetup(page); await login(page); await nav(page, '매장 설정');
+  await ensureSetup(page); await login(page); await advancedOn(page); await page.reload(); await nav(page, '매장 설정');
   await page.getByLabel('매장 주소', { exact: true }).fill('테스트시 테스트로 123');
   await page.getByLabel('전화번호', { exact: true }).fill('02-1234-5678');
   await page.getByLabel('예약 시간 간격', { exact: true }).selectOption('15');
-  // The change log tab is an advanced feature: hidden until the owner turns advanced features on.
-  await expect(page.getByRole('navigation', { name: '설정 메뉴' }).getByRole('button', { name: '변경 기록', exact: true })).toHaveCount(0);
-  await page.getByRole('switch', { name: '고급 기능 보기' }).click();
   await page.getByRole('button', { name: '저장', exact: true }).click();
   await expect(page.getByRole('button', { name: '저장', exact: true })).toBeDisabled();
   await page.reload(); await nav(page, '매장 설정');

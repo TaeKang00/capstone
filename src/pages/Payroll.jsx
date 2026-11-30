@@ -11,6 +11,7 @@ import {
   ConfirmDialog,
 } from "../components/ui";
 import "./Payroll.css";
+import PayrollSimple from "./PayrollSimple";
 
 const statusText = {
   draft: "작성 중",
@@ -1149,7 +1150,16 @@ function SlipPanel({ record, manager, onOpen, onPrint }) {
     </aside>
   );
 }
-export default function Payroll({
+// Small shops get the simple payment record; advanced features bring back full payslips.
+// Staff reading their own payslip always use the full view.
+export default function Payroll(props) {
+  return props.personalOnly || props.data?.store?.advanced ? (
+    <PayrollFull {...props} />
+  ) : (
+    <PayrollSimple {...props} />
+  );
+}
+function PayrollFull({
   data,
   user,
   runAction,
