@@ -655,51 +655,46 @@ function AttendanceRecords({ data, runAction, notify }) {
           <div className="panel-head">
             <h2 id="hr-summary-title">{Number(month.slice(5, 7))}월 집계</h2>
           </div>
-          <div className="table-wrap">
-            <table className="wf-table">
-              <thead>
-                <tr>
-                  <th scope="col">직원</th>
-                  <th scope="col" className="numeric">출근일</th>
-                  <th scope="col" className="numeric">근무 시간</th>
-                  <th scope="col" className="numeric">지각</th>
-                  <th scope="col" className="numeric">승인 연장</th>
-                  <th scope="col" className="numeric">휴가</th>
-                  <th scope="col" className="numeric">퇴근 누락</th>
-                </tr>
-              </thead>
-              <tbody>
-                {active
-                  .filter((row) => !staffId || row.id === staffId)
-                  .map((row) => {
-                    const summary = monthSummary(data, row.id, month);
-                    return (
-                      <tr key={row.id}>
-                        <th scope="row">{row.name}</th>
-                        <td className="numeric">{summary.days}일</td>
-                        <td className="numeric">{hoursLabel(summary.minutes)}</td>
-                        <td className="numeric">
-                          {summary.late ? (
-                            <Badge tone="warning">{summary.late}회</Badge>
-                          ) : (
-                            "0회"
-                          )}
-                        </td>
-                        <td className="numeric">{hoursLabel(summary.overtime)}</td>
-                        <td className="numeric">{summary.leave}일</td>
-                        <td className="numeric">
-                          {summary.open ? (
-                            <Badge tone="warning">{summary.open}건</Badge>
-                          ) : (
-                            "0건"
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-              </tbody>
-            </table>
-          </div>
+          {(() => {
+            const rows = active
+              .filter((row) => !staffId || row.id === staffId)
+              .map((row) => ({ row, summary: monthSummary(data, row.id, month) }));
+            const longest = Math.max(1, ...rows.map((r) => r.summary.minutes));
+            return (
+              <ul className="wf-sum-list">
+                {rows.map(({ row, summary }) => (
+                  <li key={row.id}>
+                    <div className="wf-sum-top">
+                      <strong>{row.name}</strong>
+                      <span className="num">
+                        <strong>{hoursLabel(summary.minutes)}</strong>
+                        <span className="small muted"> 출근 {summary.days}일</span>
+                      </span>
+                    </div>
+                    <div
+                      className="wf-sum-track"
+                      role="img"
+                      aria-label={`${row.name} 근무 ${hoursLabel(summary.minutes)}, 출근 ${summary.days}일`}
+                    >
+                      <span style={{ width: `${(summary.minutes / longest) * 100}%` }} />
+                    </div>
+                    <div className="wf-sum-tags">
+                      {summary.late > 0 ? (
+                        <Badge tone="warning">지각 {summary.late}회</Badge>
+                      ) : (
+                        <span className="small muted">지각 없음</span>
+                      )}
+                      {summary.open > 0 && <Badge tone="warning">퇴근 누락 {summary.open}건</Badge>}
+                      {summary.leave > 0 && <span className="small muted">휴가 {summary.leave}일</span>}
+                      {summary.overtime > 0 && (
+                        <span className="small muted">승인 연장 {hoursLabel(summary.overtime)}</span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            );
+          })()}
           <div className="wf-lines">
             <span className="small muted">근무 시간은 출퇴근 기록에서 휴게시간을 뺀 값이에요</span>
             <span className="small muted">

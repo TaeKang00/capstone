@@ -40,3 +40,17 @@
   .sales-bar { grid-template-columns: 20px minmax(64px, 96px) minmax(0, 1fr) 88px; gap: 8px; }
   .sales-range { width: 100%; }
 }
+
+/* Payment-method settlement as bars */
+.sales-method-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.sales-method-list li { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: var(--inset); min-width: 0; }
+.sales-method-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sales-method-name { display: flex; align-items: baseline; gap: 8px; }
+.sales-method-name strong { font-size: 16px; font-weight: 600; color: var(--text-strong); }
+.sales-method-net { display: flex; align-items: baseline; gap: 8px; }
+.sales-method-net strong { font-weight: 700; color: var(--text-strong); }
+.sales-method-track { display: flex; gap: 2px; height: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.sales-method-fill { background: var(--accent); border-radius: 999px 0 0 999px; }
+.sales-method-refund { background: var(--danger); }
+.sales-method-sub { display: flex; gap: 16px; }
+.sales-method-refund-text { color: var(--danger); font-weight: 600; }

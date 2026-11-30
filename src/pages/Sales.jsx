@@ -459,28 +459,47 @@ export default function Sales({ data, user, navigate, version, routeContext, not
               <h2 id="sales-method-title">결제 수단별 정산</h2>
               <span className="small muted">단말기 마감표와 현금 시재를 맞춰 보세요</span>
             </div>
-            <div className="table-wrap">
-              <table className="table commerce-table commerce-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>수단</th>
-                    <th className="numeric">결제</th>
-                    <th className="numeric">환불</th>
-                    <th className="numeric">순수납</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(report.byMethod || []).map((entry) => (
-                    <tr key={entry.method}>
-                      <td>{methodNames[entry.method] || entry.method}</td>
-                      <td data-label="결제" className="numeric"><Money value={entry.gross} /></td>
-                      <td data-label="환불" className="numeric"><Money value={entry.refunds} /></td>
-                      <td data-label="순수납" className="numeric"><strong><Money value={entry.net} /></strong></td>
-                    </tr>
+            {(() => {
+              const rows = report.byMethod || [];
+              const whole = rows.reduce((sum, entry) => sum + Math.max(0, entry.net), 0);
+              const top = Math.max(1, ...rows.map((entry) => entry.gross));
+              return (
+                <ul className="sales-method-list">
+                  {rows.map((entry) => (
+                    <li key={entry.method}>
+                      <div className="sales-method-top">
+                        <span className="sales-method-name">
+                          <strong>{methodNames[entry.method] || entry.method}</strong>
+                          <span className="small muted">
+                            {whole > 0 ? Math.round((Math.max(0, entry.net) / whole) * 100) : 0}%
+                          </span>
+                        </span>
+                        <span className="sales-method-net">
+                          <span className="small muted">순수납</span>
+                          <strong><Money value={entry.net} /></strong>
+                        </span>
+                      </div>
+                      <div
+                        className="sales-method-track"
+                        role="img"
+                        aria-label={`${methodNames[entry.method] || entry.method} 결제 ${entry.gross.toLocaleString("ko-KR")}원, 환불 ${entry.refunds.toLocaleString("ko-KR")}원`}
+                      >
+                        <span className="sales-method-fill" style={{ width: `${(Math.max(0, entry.gross - entry.refunds) / top) * 100}%` }} />
+                        {entry.refunds > 0 && (
+                          <span className="sales-method-refund" style={{ width: `${Math.max(1, (entry.refunds / top) * 100)}%` }} />
+                        )}
+                      </div>
+                      <div className="sales-method-sub small muted">
+                        <span>결제 <span className="num">{entry.gross.toLocaleString("ko-KR")}원</span></span>
+                        <span className={entry.refunds > 0 ? "sales-method-refund-text" : ""}>
+                          환불 <span className="num">{entry.refunds.toLocaleString("ko-KR")}원</span>
+                        </span>
+                      </div>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </ul>
+              );
+            })()}
           </section>
           <section className="card sales-events">
             <div className="card-header">
