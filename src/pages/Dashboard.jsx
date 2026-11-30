@@ -476,23 +476,38 @@ export default function Dashboard({ data, user, navigate, runAction, notify }) {
                       <strong className="appointment-time">{timeLabel(a.start)}</strong>
                       <span className="appointment-length">{durationLabel(a.duration)}</span>
                     </div>
-                    <div className="appointment-info">
-                      <span className="appointment-avatar" aria-hidden="true">
-                        {staff.slice(0, 1)}
-                      </span>
+                    <dl className="appointment-facts">
                       <div>
-                        <strong>{name} 님</strong>
-                        <span>
+                        <dt>손님</dt>
+                        <dd>
+                          <strong>{name} 님</strong>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>시술</dt>
+                        <dd>
                           {a.serviceIds
                             .map((id) => data.services.find((s) => s.id === id)?.name)
                             .filter(Boolean)
-                            .join(", ")}
-                        </span>
-                        <small>{staff}</small>
-                        {customer?.warning && <small className="appointment-warning">{customer.warning}</small>}
+                            .join(", ") || "미정"}
+                        </dd>
                       </div>
-                    </div>
-                    <Button variant="primary" onClick={action} aria-label={`${name} ${timeLabel(a.start)} ${actionLabel}`}>
+                      <div>
+                        <dt>담당</dt>
+                        <dd>{staff}</dd>
+                      </div>
+                      {customer?.warning && (
+                        <div className="is-warning">
+                          <dt>주의</dt>
+                          <dd>{customer.warning}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <Button
+                      variant={["수납", "시술 시작"].includes(actionLabel) ? "primary" : "secondary"}
+                      onClick={action}
+                      aria-label={`${name} ${timeLabel(a.start)} ${actionLabel}`}
+                    >
                       {actionLabel}
                     </Button>
                   </article>

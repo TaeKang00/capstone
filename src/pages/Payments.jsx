@@ -17,6 +17,8 @@ import {
   paymentNames,
   monthStart,
   displayTime,
+  dayText,
+  dayTimeText,
   refundedLines,
   refundEstimate,
 } from "./commerce-utils";
@@ -271,7 +273,7 @@ export default function Payments({
             <Money value={gross} />
           </strong>
           <span className="paym-stat-note">
-            {from} ~ {to}
+            {from === to ? dayText(from) : `${dayText(from)}부터 ${dayText(to)}까지`}
           </span>
         </div>
         <div className="home-stat paym-stat-extra">
@@ -518,7 +520,7 @@ export default function Payments({
                       <span className="paym-row-main">
                         <strong>{name}</strong>
                         <small>
-                          {tx.date} {tx.time}
+                          {dayTimeText(tx.date, tx.time)}
                         </small>
                       </span>
                       <span className="paym-tx-staff">

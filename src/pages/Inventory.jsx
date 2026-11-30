@@ -14,6 +14,7 @@ import {
   todayInSeoul,
   quantity,
   displayTime,
+  dayText,
   matchesSearch,
 } from "./commerce-utils";
 import { useViewState } from "../components/ViewState";
@@ -648,7 +649,7 @@ export default function Inventory({
                         <tr key={r.id}>
                           <td>
                             <strong>{item?.name || "기존 품목"}</strong>
-                            <span className="commerce-secondary">{r.date}</span>
+                            <span className="commerce-secondary">{dayText(r.date)}</span>
                           </td>
                           <td data-label="상태">
                             <Badge
@@ -2082,7 +2083,7 @@ function ReceiptChangeForm({
           )}
           <div className="inset inv-summary">
             <strong>{item?.name || "기존 품목"}</strong>
-            <span className="invb-sub">{receipt.date} 입고</span>
+            <span className="invb-sub">{dayText(receipt.date)} 입고</span>
             <span className="invb-label">
               {cancel
                 ? `기록된 ${object(`${quantity(receipt.qty)}${unit}`)} 재고에서 빼요. 취소 이력은 남아요`

@@ -8,8 +8,7 @@ import {
   money,
   methodNames,
   monthStart,
-  matchesSearch,
-} from "./commerce-utils";
+  matchesSearch, dayTimeText } from "./commerce-utils";
 import { useViewState } from "../components/ViewState";
 import "./Commerce.css";
 import "./Sales.css";
@@ -600,7 +599,7 @@ export default function Sales({ data, user, navigate, version, routeContext, not
                                 {event.customerName || "방문 고객"}
                               </strong>
                               <span className="commerce-secondary">
-                                {event.date} {event.time}
+                                {dayTimeText(event.date, event.time)}
                               </span>
                             </td>
                             <td data-label="거래">

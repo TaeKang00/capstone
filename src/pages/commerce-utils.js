@@ -28,15 +28,29 @@ export function matchesSearch(query, values) {
       (word) => text.includes(word) || compact.includes(word.replace(/-/g, "")),
     );
 }
+/** "11월 30일" for a YYYY-MM-DD date; a different year is spelled out. */
+export function dayText(value) {
+  const [y, m, d] = String(value || "").slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return value || "";
+  const thisYear = Number(todayInSeoul().slice(0, 4));
+  return `${y === thisYear ? "" : `${y}년 `}${m}월 ${d}일`;
+}
+/** "11월 30일 12:00" from a date and an optional HH:MM time. */
+export const dayTimeText = (date, time) => `${dayText(date)}${time ? ` ${String(time).slice(0, 5)}` : ""}`;
+/** A stored timestamp as "11월 30일 12:00" in store time. */
 export function displayTime(value) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  return new Intl.DateTimeFormat("ko-KR", {
-    timeZone: "Asia/Seoul",
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(date);
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul",
+      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false,
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
+  return dayTimeText(`${parts.year}-${parts.month}-${parts.day}`, `${parts.hour === "24" ? "00" : parts.hour}:${parts.minute}`);
 }
 export function refundedLines(data, transactionId) {
   return (data.refunds || [])

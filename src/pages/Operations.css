@@ -1603,7 +1603,7 @@ button.ops-record.is-compact:hover {
 .cph-thumb { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--inset); }
 .cph-thumb:hover { border-color: var(--accent); }
 .cph-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.cph-kind { position: absolute; top: 8px; left: 8px; min-width: 28px; padding: 2px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; background: var(--panel); color: var(--text-strong); }
+.cph-kind { position: absolute; top: 8px; left: 8px; min-width: 28px; padding: 2px 8px; border-radius: 999px; font-size: 13px; line-height: 18px; font-weight: 700; text-align: center; background: var(--panel); color: var(--text-strong); }
 .cph-kind.cph-after { background: var(--accent); color: #fff; }
 .cph-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cph-form { display: flex; flex-direction: column; gap: 16px; }
