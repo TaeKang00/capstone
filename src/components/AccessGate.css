@@ -13,7 +13,7 @@
 }
 .access-gate-account {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);

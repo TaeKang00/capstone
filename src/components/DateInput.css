@@ -121,7 +121,7 @@
   margin-bottom: 2px;
 }
 .date-picker-week > [role="columnheader"] {
-  padding: 4px 0 7px;
+  padding: 4px 0 8px;
   color: var(--text-meta);
   text-align: center;
   font-size: 14px;
@@ -184,7 +184,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 10px;
-  padding-top: 9px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
 }
 .date-picker-footer button {

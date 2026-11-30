@@ -723,7 +723,7 @@
 .po-recent-main strong { font-weight: 600; color: var(--text-strong); }
 .po-recent-main span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .po-recent-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 14px; color: var(--text); }
-.po-recent-cta { font-size: 13px; font-weight: 600; color: var(--accent); }
+.po-recent-cta { font-size: 14px; font-weight: 600; color: var(--accent); }
 .po-recent-note { margin: 0; color: var(--ok); }
 
 /* Purchase summary: totals, supplier bars split into paid and unpaid, item ranking */
@@ -754,3 +754,11 @@
 .pos-track { height: 10px; border-radius: 999px; background: var(--chip); }
 .pos-track > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 @media (max-width: 900px) { .pos-columns { grid-template-columns: minmax(0, 1fr); } }
+
+/* Text groups on an order card: supplier (main), items (body), date (sub), then progress */
+.po-card-button { gap: 2px; }
+.po-card-top strong { font-size: 16px; line-height: 24px; }
+.po-card-items { font-size: 14px; line-height: 20px; color: var(--text); }
+.po-card-button > .small.muted { color: var(--text-meta); }
+.po-card-button > .prog { margin-top: 10px; }
+.po-card-side { gap: 6px; }

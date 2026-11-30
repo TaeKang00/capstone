@@ -61,7 +61,7 @@
   transform: translateX(-50%);
   padding: 0 4px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 16px;
   font-weight: 600;
   color: var(--text-strong);
@@ -87,7 +87,7 @@
   min-height: 16px;
   padding-bottom: 8px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 16px;
   color: var(--text-meta);
   white-space: nowrap;
@@ -171,7 +171,7 @@
 .tone-fill-muted { background: var(--text-disabled); }
 .prog-label {
   flex: none;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 16px;
   color: var(--text-meta);
   font-variant-numeric: tabular-nums;
@@ -201,7 +201,7 @@
   border: 1px solid transparent;
   background: var(--inset);
   color: var(--text-disabled);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
 }

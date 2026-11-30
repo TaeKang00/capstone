@@ -34,7 +34,7 @@
   line-height: 1.5;
 }
 .commerce-stats .stat-card strong small {
-  margin-left: 3px;
+  margin-left: 4px;
   color: var(--muted, var(--text-muted));
   font-size: 14px;
   font-weight: 500;
@@ -106,7 +106,7 @@
 .commerce-table .row-button {
   border: 0;
   background: transparent;
-  padding: 3px 0;
+  padding: 4px 0;
   text-align: left;
   cursor: pointer;
   color: inherit;
@@ -209,7 +209,7 @@
   cursor: pointer;
 }
 .commerce-check input {
-  margin-top: 5px;
+  margin-top: 4px;
   flex-shrink: 0;
   width: 18px;
   height: 18px;
@@ -330,7 +330,7 @@
 .commerce-tab-count {
   font-size: 14px;
   border-radius: 4px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   background: var(--surface-soft, var(--surface-2));
   margin-left: 6px;
 }
@@ -359,7 +359,7 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 .commerce-bar-column .bars {
   display: flex;
@@ -617,7 +617,7 @@
   .commerce-mobile-cards td[data-label]:before {
     content: attr(data-label);
     display: block;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     color: var(--muted, var(--text-muted));
     font-size: 14px;
     font-weight: 500;
@@ -645,7 +645,7 @@
     font-size: 14px;
   }
   .commerce-compact-table td {
-    padding: 12px 5px;
+    padding: 12px 4px;
   }
   .commerce-compact-table .commerce-secondary {
     font-size: 14px;

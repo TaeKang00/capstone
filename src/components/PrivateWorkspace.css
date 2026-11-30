@@ -38,7 +38,7 @@
   overflow-wrap: anywhere;
 }
 .private-workspace-identity strong {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 650;
 }
 .private-workspace-identity div > span {
@@ -159,7 +159,7 @@
   .private-workspace-navigation button {
     padding: 10px 6px;
     font-size: 14px;
-    gap: 5px;
+    gap: 4px;
     flex-direction: column;
   }
 }

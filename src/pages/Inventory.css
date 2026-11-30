@@ -511,3 +511,12 @@
   .inv-filter-fields { flex: 1 1 100%; flex-wrap: wrap; }
   .inv-filter-fields .field, .inv-filter-fields .field:first-child { flex: 1 1 160px; }
 }
+
+/* Text groups on a stock card: name with its category, quantity with its meter and base level, then actions */
+.inv-card { gap: 16px; }
+.inv-card-title { gap: 2px; }
+.inv-card-title strong { font-size: 16px; line-height: 24px; }
+.inv-card-title .small, .inv-card-title span:not(.badge) { color: var(--text-meta); }
+.inv-card-stock { gap: 6px; }
+.inv-qty { font-size: 20px; line-height: 28px; }
+.inv-card-stock > .small, .inv-card-stock > span.muted { color: var(--text-meta); }
