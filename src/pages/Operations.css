@@ -90,13 +90,13 @@
 .ops-error {
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(255, 122, 133, 0.1);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
   color: var(--danger);
 }
 .ops-warning {
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(245, 185, 74, 0.1);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
   color: var(--warn);
   overflow-wrap: anywhere;
 }
@@ -255,14 +255,14 @@
   height: 24px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgba(161, 161, 171, 0.12);
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
   color: var(--text-muted);
   font-size: 14px;
   line-height: 24px;
   font-weight: 600;
 }
 .ops-tag.is-required {
-  background: rgba(255, 122, 133, 0.12);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
 }
 .ops-info {
@@ -286,7 +286,7 @@
   height: 24px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgba(161, 161, 171, 0.12);
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
   color: var(--text-muted);
   font-size: 14px;
   line-height: 24px;
@@ -295,20 +295,20 @@
 }
 .ops-pill[data-status="checked_in"],
 .ops-pill[data-status="in_service"] {
-  background: rgba(245, 185, 74, 0.12);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
   color: var(--warn);
 }
 .ops-pill[data-status="completed"] {
-  background: rgba(110, 231, 183, 0.12);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
   color: var(--ok);
 }
 .ops-pill[data-status="no_show"] {
-  background: rgba(255, 122, 133, 0.12);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
 }
 .ops-pill[data-status="cancelled"],
 .ops-pill[data-status="leave"] {
-  background: rgba(107, 107, 118, 0.12);
+  background: color-mix(in srgb, var(--text-disabled) 12%, transparent);
   color: var(--text-meta);
 }
 .ops-meta {
@@ -425,7 +425,7 @@ span.ops-meta,
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(245, 185, 74, 0.12);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
 }
 .ops-warning-note > .icon {
   flex: none;
@@ -573,7 +573,7 @@ input.ops-input-warn:not([type="checkbox"]):not([type="radio"]) {
   gap: 12px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(245, 185, 74, 0.1);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
 }
 .ops-dup-text {
   display: flex;
@@ -662,7 +662,7 @@ input.ops-input-warn:not([type="checkbox"]):not([type="radio"]) {
   position: absolute;
   left: 0;
   right: 0;
-  background: rgba(9, 9, 11, 0.6);
+  background: color-mix(in srgb, var(--page) 60%, transparent);
   pointer-events: none;
 }
 .ops-tt-block {
@@ -742,15 +742,15 @@ input.ops-input-warn:not([type="checkbox"]):not([type="radio"]) {
   color: var(--text-muted);
 }
 .ops-tt-block.tone-arrived {
-  background: rgba(245, 185, 74, 0.08);
-  border-color: rgba(245, 185, 74, 0.3);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 30%, transparent);
 }
 .ops-tt-block.tone-arrived .ops-tt-meta {
   color: var(--warn);
 }
 .ops-tt-block.tone-service {
-  background: rgba(110, 231, 183, 0.08);
-  border-color: rgba(110, 231, 183, 0.3);
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 30%, transparent);
 }
 .ops-tt-block.tone-service .ops-tt-meta {
   color: var(--ok);
@@ -788,7 +788,7 @@ input.ops-input-warn:not([type="checkbox"]):not([type="radio"]) {
   padding: 0 12px;
   border-radius: 12px;
   border: 1px dashed var(--accent);
-  background: rgba(76, 125, 255, 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   color: var(--text-strong);
   font-size: 14px;
   line-height: 20px;
@@ -1177,7 +1177,7 @@ button.ops-record:hover {
   cursor: pointer;
 }
 .ops-m-overdue {
-  background: rgba(245, 185, 74, 0.12);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
   color: var(--warn);
 }
 .ops-m-cta {
@@ -1404,8 +1404,8 @@ button.ops-m-card {
   border-color: var(--line-strong);
 }
 .ops-m-card.tone-service {
-  background: rgba(245, 185, 74, 0.06);
-  border-color: rgba(245, 185, 74, 0.3);
+  background: color-mix(in srgb, var(--warn) 6%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 30%, transparent);
 }
 .ops-m-card.tone-done .ops-m-name {
   color: var(--text-muted);
@@ -1569,6 +1569,6 @@ button.ops-record.is-compact:hover {
 }
 
 /* Customer memo: an inset box like the stat tiles above it */
-.ops-memo-box { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: #0E0E12; }
-.ops-memo-box .ops-chart-notes { margin: 0; color: #F4F4F6; font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ops-memo-box .ops-chart-notes.is-empty { color: #8B8B96; font-size: 14px; line-height: 20px; }
+.ops-memo-box { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: var(--inset); }
+.ops-memo-box .ops-chart-notes { margin: 0; color: var(--text-strong); font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ops-memo-box .ops-chart-notes.is-empty { color: var(--text-meta); font-size: 14px; line-height: 20px; }

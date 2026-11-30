@@ -76,7 +76,7 @@
   background: var(--accent);
 }
 .wf-meter > .wf-meter-reserved {
-  background: rgba(76, 125, 255, 0.4);
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .wf-mini-grid {
   display: grid;
@@ -308,7 +308,7 @@
 .wf-conflict {
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(245, 185, 74, 0.1);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
   color: var(--warn);
   display: flex;
   flex-wrap: wrap;
@@ -575,7 +575,7 @@
 }
 .badge.badge-accent {
   color: var(--accent);
-  background: rgba(76, 125, 255, 0.14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .wf-rate {
   display: inline-flex;
@@ -673,7 +673,7 @@
 .wf-warn-box {
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(245, 185, 74, 0.1);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
   color: var(--warn);
   display: flex;
   align-items: center;
@@ -712,7 +712,7 @@
   flex: none;
 }
 .wf-warn-link:hover {
-  background: rgba(245, 185, 74, 0.12);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
 }
 .wf-label-row {
   display: flex;
@@ -803,7 +803,7 @@
   height: 12px;
   flex: none;
   border-radius: 999px;
-  background: #3a3a45;
+  background: var(--line-hover);
 }
 .wf-timeline li.is-latest .wf-timeline-dot {
   background: var(--accent);

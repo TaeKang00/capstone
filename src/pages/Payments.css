@@ -410,7 +410,7 @@
   max-height: 248px;
   overflow-y: auto;
   border-radius: 16px;
-  background: rgba(28, 28, 35, 0.86);
+  background: color-mix(in srgb, var(--popover) 86%, transparent);
   border: 1px solid var(--line-strong);
   backdrop-filter: blur(16px);
 }
@@ -1052,7 +1052,7 @@
   color: var(--text-strong);
 }
 .paym-detail-line > strong.is-none {
-  color: var(--text-faint, #6b6b76);
+  color: var(--text-faint, var(--text-disabled));
 }
 .paym-detail-line .is-refund,
 .paym-detail-totals .is-refund,
@@ -1355,7 +1355,7 @@
   color: var(--text-meta);
 }
 .paym-compare-side small.is-down {
-  color: var(--ok, #6ee7b7);
+  color: var(--ok, var(--ok));
 }
 .paym-compare-side small.is-up {
   color: var(--warn);

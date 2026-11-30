@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Button, ConfirmDialog } from "./ui";
 import { Icon } from "./Icon";
+import { ThemeToggle } from "./ThemeToggle";
 import { ViewStateProvider } from "./ViewState";
 import { PrivateWorkspaceContext } from "./PrivateWorkspaceContext";
 import Staff from "../pages/Staff";
@@ -187,6 +188,7 @@ export default function PrivateWorkspace({
             </div>
             <div className="private-workspace-actions">
               <span className="private-workspace-user">{access.user.name} 본인 확인됨</span>
+              <ThemeToggle />
               <Button variant="primary" onClick={() => onLock()}>
                 지금 잠그기
               </Button>

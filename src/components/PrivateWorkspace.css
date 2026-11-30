@@ -193,7 +193,7 @@
   align-items: center;
   gap: 4px;
   border-radius: 999px;
-  background: rgba(76, 125, 255, 0.14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
   font-size: 14px;
   line-height: 20px;

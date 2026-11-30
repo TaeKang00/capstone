@@ -174,7 +174,7 @@
 }
 .pay-status-final {
   color: var(--accent);
-  background: rgba(76, 125, 255, 0.14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .pay-slip-net {
   min-width: 120px;
@@ -442,7 +442,7 @@
   margin: 0;
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(76, 125, 255, 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--text);
 }
 .pay-form-footer {
@@ -1061,7 +1061,7 @@
 }
 .pay-form input.pay-entry-name:hover { border-color: var(--line); }
 .pay-form input.pay-entry-name:focus { border-color: var(--accent); outline: none; background: var(--inset); }
-.pay-entry-name::placeholder { color: var(--text-faint, #6B6B76); }
+.pay-entry-name::placeholder { color: var(--text-faint, var(--text-disabled)); }
 .pay-entry .pay-unit-input input { text-align: right; }
 .pay-form .pay-rate-input { width: 88px; }
 .pay-entry-value {
@@ -1078,21 +1078,21 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #6B6B76;
+  color: var(--text-disabled);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
 .pay-entry-remove:hover { background: var(--surface-2); color: var(--text-strong); }
-.pay-entry-empty { color: #8B8B96; min-height: 44px; }
+.pay-entry-empty { color: var(--text-meta); min-height: 44px; }
 .pay-subtotal {
   min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  color: #A1A1AB;
+  color: var(--text-muted);
 }
 .pay-subtotal strong { margin-left: 8px; font-weight: 600; color: var(--text-strong); }
 .pay-subtotal strong.is-deduct { color: var(--danger); }
@@ -1101,7 +1101,7 @@
   padding: 0 12px 0 0;
   border: 0;
   background: transparent;
-  color: #A1A1AB;
+  color: var(--text-muted);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -1112,7 +1112,7 @@
 }
 .pay-add:hover:not(:disabled) { color: var(--text-strong); }
 .pay-add:disabled { opacity: 0.5; cursor: default; }
-.pay-hint { font-size: 14px; line-height: 20px; color: #8B8B96; }
+.pay-hint { font-size: 14px; line-height: 20px; color: var(--text-meta); }
 .pay-form .pay-pill { height: 36px; padding: 0 12px; font-size: 14px; }
 .pay-copy-row {
   display: flex;
@@ -1140,7 +1140,7 @@
   text-align: left;
   cursor: pointer;
 }
-.pay-more-toggle svg { color: #A1A1AB; flex: none; }
+.pay-more-toggle svg { color: var(--text-muted); flex: none; }
 .pay-more.is-open .pay-more-toggle { background: var(--surface-2); color: var(--text-strong); }
 .pay-more-title { flex: 1; }
 .pay-more-body { display: flex; flex-direction: column; gap: 16px; }
@@ -1153,7 +1153,7 @@
 .pay-work-grid .field { display: flex; flex-direction: column; min-width: 0; }
 .pay-work-grid .pay-unit-input input { width: 100%; }
 .pay-form-footer .payroll-preview > strong { font-size: 32px; line-height: 40px; }
-.pay-net-label { font-size: 14px; line-height: 20px; color: #8B8B96; }
+.pay-net-label { font-size: 14px; line-height: 20px; color: var(--text-meta); }
 @media (max-width: 640px) {
   .pay-work-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pay-work-grid > .btn { grid-column: 1 / -1; }
@@ -1167,7 +1167,7 @@
   .pay-copy-row { flex-wrap: wrap; }
 }
 .pay-form input.pay-entry-name:not(:hover):not(:focus) { border-color: transparent; background: transparent; }
-.pay-entry .pay-unit-input > span { color: #8B8B96; }
+.pay-entry .pay-unit-input > span { color: var(--text-meta); }
 /* Unit sits inside the box, like the board */
 .pay-form .pay-entry .pay-unit-input,
 .pay-work-grid .pay-unit-input {

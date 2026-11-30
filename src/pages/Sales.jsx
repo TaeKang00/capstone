@@ -124,26 +124,26 @@ function TrendChart({ name, points }) {
       <svg viewBox={`0 0 ${W} 280`} role="img" aria-label={`${name} 순매출 선 그래프`}>
         {grid.map((g) => (
           <g key={g.y}>
-            <line x1={left} x2={right} y1={g.y} y2={g.y} stroke="#1D1D24" strokeWidth="1" />
-            <text x={left - 8} y={g.y + 4} textAnchor="end" fill="#8B8B96" fontSize={tick}>
+            <line x1={left} x2={right} y1={g.y} y2={g.y} style={{ stroke: "var(--line)" }} strokeWidth="1" />
+            <text x={left - 8} y={g.y + 4} textAnchor="end" style={{ fill: "var(--text-meta)" }} fontSize={tick}>
               {short(g.value)}
             </text>
           </g>
         ))}
         {points.map((p, i) =>
           i % every === 0 ? (
-            <text key={p.key} x={xy[i].x} y="276" textAnchor="middle" fill="#8B8B96" fontSize={tick}>
+            <text key={p.key} x={xy[i].x} y="276" textAnchor="middle" style={{ fill: "var(--text-meta)" }} fontSize={tick}>
               {p.tick}
             </text>
           ) : null,
         )}
-        <path d={area} fill="rgba(76,125,255,.10)" stroke="none" />
-        <path d={line} fill="none" stroke="#4C7DFF" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        {points.length === 1 && <circle cx={xy[0].x} cy={xy[0].y} r="4" fill="#4C7DFF" />}
+        <path d={area} style={{ fill: "color-mix(in srgb, var(--accent) 10%, transparent)" }} stroke="none" />
+        <path d={line} fill="none" style={{ stroke: "var(--accent)" }} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        {points.length === 1 && <circle cx={xy[0].x} cy={xy[0].y} r="4" style={{ fill: "var(--accent)" }} />}
         {h != null && (
           <>
-            <line x1={xy[h].x} x2={xy[h].x} y1={top} y2={bottom} stroke="#2A2A33" strokeWidth="1" />
-            <circle cx={xy[h].x} cy={xy[h].y} r="6" fill="#4C7DFF" stroke="#111116" strokeWidth="2" />
+            <line x1={xy[h].x} x2={xy[h].x} y1={top} y2={bottom} style={{ stroke: "var(--line-strong)" }} strokeWidth="1" />
+            <circle cx={xy[h].x} cy={xy[h].y} r="6" style={{ fill: "var(--accent)", stroke: "var(--panel)" }} strokeWidth="2" />
           </>
         )}
         {points.map((p, i) => (

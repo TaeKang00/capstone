@@ -20,6 +20,7 @@ import {
 import { ViewStateProvider } from "./components/ViewState";
 import { canVisit as allowed, useWorkspaceNavigation } from "./navigation";
 import { Icon } from "./components/Icon";
+import { ThemeToggle } from "./components/ThemeToggle";
 import Dashboard from "./pages/Dashboard";
 import Appointments from "./pages/Appointments";
 import Customers from "./pages/Customers";
@@ -861,6 +862,7 @@ export default function App() {
                 예약 등록
               </Button>
             )}
+            <ThemeToggle />
             <HeaderAlerts alerts={headerAlerts} onGo={navigate} />
             <Button
               variant="secondary"

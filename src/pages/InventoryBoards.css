@@ -171,13 +171,13 @@
   background: var(--inset);
 }
 .invb-result.is-down {
-  background: rgba(255, 122, 133, 0.12);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 .invb-result.is-down .invb-big {
   color: var(--danger);
 }
 .invb-result.is-up {
-  background: rgba(110, 231, 183, 0.12);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
 }
 .invb-result.is-up .invb-big {
   color: var(--ok);

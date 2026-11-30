@@ -365,7 +365,7 @@
 }
 .st-badge-accent {
   color: var(--accent);
-  background: rgba(76, 125, 255, 0.14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .st-columns {
   display: flex;
@@ -631,7 +631,7 @@
   flex: none;
   box-sizing: border-box;
   border-radius: 6px;
-  border: 1.5px solid #3a3a45;
+  border: 1.5px solid var(--line-hover);
   background: var(--inset);
   display: flex;
   align-items: center;
