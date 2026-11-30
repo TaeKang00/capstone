@@ -26,7 +26,7 @@ import {
 } from "../workforce-utils";
 import { shiftDate, timeMinutes } from "./operations-utils";
 import "./Workforce.css";
-import { DayStrip, Progress } from "../components/Charts";
+import { DayStrip, Donut, Progress } from "../components/Charts";
 
 function useSeoulClock() {
   const read = () =>
@@ -129,14 +129,15 @@ export default function Attendance({ data, user, runAction, notify }) {
       : { label: "퇴근 완료", tone: "status-muted" };
   const workday =
     staff && staff.workingDays.includes(new Date(`${day}T12:00:00+09:00`).getUTCDay());
+  const shiftPassed = workday
+    ? Math.max(
+        0,
+        Math.min(1, (timeMinutes(clock) - staff.startMinutes) / Math.max(1, staff.endMinutes - staff.startMinutes)),
+      )
+    : 0;
   const elapsed = working
     ? workedMinutes({ clockIn: todayRecord.clockIn, clockOut: timeMinutes(clock) }, staff)
     : 0;
-  const usedWidth = Math.min(100, (balance.used / Math.max(1, balance.allowance)) * 100);
-  const reservedWidth = Math.min(
-    100 - usedWidth,
-    (balance.reserved / Math.max(1, balance.allowance)) * 100,
-  );
   // Month at a glance: one square per day, colored by what was recorded that day.
   const monthDays = Array.from(
     { length: new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate() },
@@ -174,6 +175,7 @@ export default function Attendance({ data, user, runAction, notify }) {
   const clockedToday = activeStaff.filter((row) =>
     attendance.some((entry) => entry.staffId === row.id && entry.date === day),
   ).length;
+  const leaveLeft = Math.max(0, balance.allowance - balance.used - balance.reserved);
   const monthTiles = [
     { label: "출근일", value: `${summary.days}일` },
     { label: "근무 시간", value: hoursLabel(summary.minutes) },
@@ -236,6 +238,21 @@ export default function Attendance({ data, user, runAction, notify }) {
             )}
             {myLeave && <span className="muted">오늘은 승인된 {typeLabel(myLeave)}예요</span>}
           </div>
+          {workday && (
+            <div className="wf-shift" role="img" aria-label={`근무 시간 ${clockLabel(staff.startMinutes)}부터 ${clockLabel(staff.endMinutes)}까지 중 ${Math.round(shiftPassed * 100)}% 지남`}>
+              <div className="wf-shift-track">
+                <span className="wf-shift-fill" style={{ width: `${shiftPassed * 100}%` }} />
+                {shiftPassed > 0 && shiftPassed < 1 && (
+                  <span className="wf-shift-now" style={{ left: `${shiftPassed * 100}%` }} />
+                )}
+              </div>
+              <div className="wf-shift-ends">
+                <span>{clockLabel(staff.startMinutes)}</span>
+                <span>{shiftPassed >= 1 ? "근무 시간 끝" : shiftPassed <= 0 ? "근무 시작 전" : `근무 시간의 ${Math.round(shiftPassed * 100)}%`}</span>
+                <span>{clockLabel(staff.endMinutes)}</span>
+              </div>
+            </div>
+          )}
           {!todayRecord ? (
             <Button variant="primary" className="btn-block" busy={busy} onClick={() => punch("in")}>
               출근하기
@@ -253,22 +270,29 @@ export default function Attendance({ data, user, runAction, notify }) {
 
         <section aria-label="연차" className="panel wf-tile">
           <span className="muted">올해 남은 연차</span>
-          <strong className="wf-big">{balance.remaining}일</strong>
-          <div
-            className="wf-meter"
-            role="img"
-            aria-label={`사용 ${balance.used}일, 승인 대기 ${balance.reserved}일`}
-          >
-            <span style={{ width: `${usedWidth}%` }} />
-            <span className="wf-meter-reserved" style={{ width: `${reservedWidth}%` }} />
-          </div>
-          <div className="wf-lines">
-            <span className="small muted">
-              {balance.allowance}일 중 {balance.used}일 사용
-            </span>
-            {balance.reserved > 0 && (
-              <span className="small muted">승인 대기 {balance.reserved}일</span>
-            )}
+          <div className="wf-leave-row">
+            <div className="wf-lines">
+              <strong className="wf-big">{balance.remaining}일</strong>
+              <span className="small muted">
+                {balance.allowance}일 중 {balance.used}일 사용
+              </span>
+              {balance.reserved > 0 && (
+                <span className="small muted">승인 대기 {balance.reserved}일</span>
+              )}
+            </div>
+            <Donut
+              size={112}
+              label={`사용 ${balance.used}일, 승인 대기 ${balance.reserved}일`}
+              items={[
+                { key: "used", label: "사용", value: balance.used, color: "var(--text-disabled)" },
+                { key: "reserved", label: "승인 대기", value: balance.reserved, color: "var(--warn)" },
+                { key: "left", label: "남은 연차", value: leaveLeft, color: "var(--accent)" },
+              ]}
+            >
+              <strong>
+                {balance.allowance > 0 ? Math.round((leaveLeft / balance.allowance) * 100) : 0}%
+              </strong>
+            </Donut>
           </div>
         </section>
 

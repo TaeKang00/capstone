@@ -1664,5 +1664,10 @@
     display: none;
   }
 }
-/* Charts sit in the page's own flex gap */
-.paym-page > .viz-pair { margin-bottom: 0; }
+/* Daily payment trend for the chosen period */
+.paym-trend h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-strong); }
+.paym-trend-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  /* The daily line is too small to read on a phone. */
+  .paym-trend { display: none; }
+}

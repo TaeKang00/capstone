@@ -13,6 +13,7 @@ import {
 import { useViewState } from "../components/ViewState";
 import "./Commerce.css";
 import "./Sales.css";
+import { TrendChart } from "../components/Charts";
 
 const DAY = 86400000;
 const shift = (value, days) =>
@@ -77,100 +78,6 @@ function useJson(path, deps, enabled = true) {
     };
   }, [path, enabled, ...deps]);
   return state;
-}
-
-function TrendChart({ name, points }) {
-  const [hover, setHover] = useState(null);
-  const W = 1200, left = 56, right = 1188, top = 16, bottom = 248;
-  // The SVG scales with its box, so tick labels are sized in view units to render at 14px.
-  const plotRef = useRef(null);
-  const [tick, setTick] = useState(14);
-  useEffect(() => {
-    const node = plotRef.current;
-    if (!node || typeof ResizeObserver === "undefined") return undefined;
-    const update = () => node.clientWidth && setTick((14 * W) / node.clientWidth);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-  const vmax = Math.max(0, ...points.map((p) => p.v));
-  const vmin = Math.min(0, ...points.map((p) => p.v));
-  const range = vmax - vmin || 1;
-  const nice = Math.pow(10, Math.floor(Math.log10(range)));
-  const ymax = vmax > 0 ? Math.ceil(vmax / nice) * nice : 0;
-  const ymin = vmin < 0 ? Math.floor(vmin / nice) * nice : 0;
-  const yspan = ymax - ymin || 1;
-  const step = points.length > 1 ? (right - left) / (points.length - 1) : 0;
-  const xy = points.map((p, i) => ({
-    x: points.length > 1 ? left + i * step : (left + right) / 2,
-    y: bottom - ((p.v - ymin) / yspan) * (bottom - top),
-  }));
-  const zero = bottom - ((0 - ymin) / yspan) * (bottom - top);
-  const line = xy.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
-  const area = xy.length
-    ? `${line} L${xy.at(-1).x.toFixed(1)} ${zero.toFixed(1)} L${xy[0].x.toFixed(1)} ${zero.toFixed(1)} Z`
-    : "";
-  const every = Math.max(1, Math.ceil(points.length / 10));
-  const grid = [0, 0.5, 1].map((f) => {
-    const value = ymin + yspan * f;
-    const y = bottom - f * (bottom - top);
-    return { y, value };
-  });
-  const hit = Math.max(step, 24);
-  const h = hover != null && hover < points.length ? hover : null;
-  return (
-    <div className="sales-trend-plot" ref={plotRef} onMouseLeave={() => setHover(null)}>
-      <svg viewBox={`0 0 ${W} 280`} role="img" aria-label={`${name} 순매출 선 그래프`}>
-        {grid.map((g) => (
-          <g key={g.y}>
-            <line x1={left} x2={right} y1={g.y} y2={g.y} style={{ stroke: "var(--line)" }} strokeWidth="1" />
-            <text x={left - 8} y={g.y + 4} textAnchor="end" style={{ fill: "var(--text-meta)" }} fontSize={tick}>
-              {short(g.value)}
-            </text>
-          </g>
-        ))}
-        {points.map((p, i) =>
-          i % every === 0 ? (
-            <text key={p.key} x={xy[i].x} y="276" textAnchor="middle" style={{ fill: "var(--text-meta)" }} fontSize={tick}>
-              {p.tick}
-            </text>
-          ) : null,
-        )}
-        <path d={area} style={{ fill: "color-mix(in srgb, var(--accent) 10%, transparent)" }} stroke="none" />
-        <path d={line} fill="none" style={{ stroke: "var(--accent)" }} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        {points.length === 1 && <circle cx={xy[0].x} cy={xy[0].y} r="4" style={{ fill: "var(--accent)" }} />}
-        {h != null && (
-          <>
-            <line x1={xy[h].x} x2={xy[h].x} y1={top} y2={bottom} style={{ stroke: "var(--line-strong)" }} strokeWidth="1" />
-            <circle cx={xy[h].x} cy={xy[h].y} r="6" style={{ fill: "var(--accent)", stroke: "var(--panel)" }} strokeWidth="2" />
-          </>
-        )}
-        {points.map((p, i) => (
-          <rect
-            key={p.key}
-            x={xy[i].x - hit / 2}
-            y="0"
-            width={hit}
-            height="256"
-            fill="transparent"
-            onMouseEnter={() => setHover(i)}
-          />
-        ))}
-      </svg>
-      {h != null && (
-        <div
-          className="sales-trend-tip"
-          role="status"
-          style={{ left: `${Math.min(90, Math.max(10, (xy[h].x / W) * 100)).toFixed(1)}%` }}
-        >
-          <span>{points[h].label}</span>
-          <strong>{won(points[h].v)}</strong>
-          <span>{points[h].c ? `${points[h].c}건` : "기록 없음"}</span>
-        </div>
-      )}
-    </div>
-  );
 }
 
 function group(days, series, counts, grain) {
