@@ -1572,3 +1572,8 @@ button.ops-record.is-compact:hover {
 .ops-memo-box { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: var(--inset); }
 .ops-memo-box .ops-chart-notes { margin: 0; color: var(--text-strong); font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ops-memo-box .ops-chart-notes.is-empty { color: var(--text-meta); font-size: 14px; line-height: 20px; }
+
+/* Customer charts */
+.ops-viz-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ops-viz { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 720px) { .ops-viz-row { grid-template-columns: minmax(0, 1fr); } }

@@ -26,6 +26,7 @@ import {
 } from "../workforce-utils";
 import { shiftDate, timeMinutes } from "./operations-utils";
 import "./Workforce.css";
+import { DayStrip, Progress } from "../components/Charts";
 
 function useSeoulClock() {
   const read = () =>
@@ -136,6 +137,43 @@ export default function Attendance({ data, user, runAction, notify }) {
     100 - usedWidth,
     (balance.reserved / Math.max(1, balance.allowance)) * 100,
   );
+  // Month at a glance: one square per day, colored by what was recorded that day.
+  const monthDays = Array.from(
+    { length: new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate() },
+    (_, i) => {
+      const date = `${month}-${String(i + 1).padStart(2, "0")}`;
+      const record = monthRecords.find((row) => row.date === date);
+      const leave = requests.some(
+        (row) =>
+          row.staffId === user.staffId &&
+          row.kind === "leave" &&
+          row.status === "approved" &&
+          row.from <= date &&
+          row.to >= date,
+      );
+      const state = record
+        ? record.clockOut == null && date !== day
+          ? "open"
+          : staff && record.clockIn > staff.startMinutes
+            ? "late"
+            : "worked"
+        : leave
+          ? "leave"
+          : "none";
+      const text = {
+        open: "퇴근 기록 누락",
+        late: "지각",
+        worked: "출근",
+        leave: "휴가",
+        none: date > day ? "아직 오지 않은 날" : "기록 없음",
+      }[state];
+      return { key: date, label: i + 1, state, today: date === day, aria: `${koreanDay(date, true)} ${text}` };
+    },
+  );
+  const activeStaff = data.staff.filter((row) => row.status === "active");
+  const clockedToday = activeStaff.filter((row) =>
+    attendance.some((entry) => entry.staffId === row.id && entry.date === day),
+  ).length;
   const monthTiles = [
     { label: "출근일", value: `${summary.days}일` },
     { label: "근무 시간", value: hoursLabel(summary.minutes) },
@@ -337,6 +375,12 @@ export default function Attendance({ data, user, runAction, notify }) {
             <h2 id="team-title">오늘 팀 출근</h2>
             <span className="small muted">로그인을 바꾸지 않고 여기서 대신 찍을 수 있어요</span>
           </div>
+          <Progress
+            value={clockedToday}
+            total={activeStaff.length}
+            tone="ok"
+            label={`출근 ${clockedToday}명 / 재직 ${activeStaff.length}명`}
+          />
           <div className="wf-team">
             {data.staff
               .filter((row) => row.status === "active")
@@ -385,6 +429,16 @@ export default function Attendance({ data, user, runAction, notify }) {
         <div className="panel-head">
           <h2 id="records-title">{monthName(month)} 출퇴근 기록</h2>
         </div>
+        <DayStrip
+          days={monthDays}
+          label={`${monthName(month)} 날짜별 근태`}
+          legend={[
+            ["worked", "출근"],
+            ["late", "지각"],
+            ["open", "퇴근 누락"],
+            ["leave", "휴가"],
+          ]}
+        />
         {monthRecords.length ? (
           monthRecords.map((row) => (
             <div key={row.id} className="wf-item">

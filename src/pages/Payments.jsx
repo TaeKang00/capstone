@@ -24,6 +24,7 @@ import "./Commerce.css";
 import "./Payments.css";
 import { useViewState } from "../components/ViewState";
 import { matchesSearch } from "./commerce-utils";
+import { Columns, ShareBar } from "../components/Charts";
 import {
   printDocument,
   escapeHtml,
@@ -194,6 +195,38 @@ export default function Payments({
   const refundTotal = (data.refunds || [])
     .filter((r) => r.date >= from && r.date <= to)
     .reduce((sum, r) => sum + r.amount, 0);
+  // Charts for the chosen period: how payments split by method, and the amount per day.
+  const periodTx = transactions.filter((t) => t.date >= from && t.date <= to);
+  const methodShare = Object.entries(methodNames).map(([key, label]) => ({
+    key,
+    label,
+    value: periodTx.filter((t) => t.method === key).reduce((sum, t) => sum + t.total, 0),
+  }));
+  const periodDays = [];
+  const validPeriod = [from, to].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)));
+  for (
+    let d = from;
+    validPeriod && d <= to && periodDays.length < 62;
+    d = new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10)
+  )
+    periodDays.push(d);
+  const showDaily = periodDays.length > 1 && periodDays[periodDays.length - 1] === to;
+  const labelEvery = periodDays.length > 20 ? 5 : periodDays.length > 10 ? 2 : 1;
+  const dailyColumns = periodDays.map((d, index) => {
+    const value = periodTx.filter((t) => t.date === d).reduce((sum, t) => sum + t.total, 0);
+    const dayNo = Number(d.slice(8, 10));
+    return {
+      key: d,
+      label: index % labelEvery === 0 ? `${dayNo}일` : "",
+      value,
+      highlight: d === today,
+      aria: `${Number(d.slice(5, 7))}월 ${dayNo}일 결제액 ${value.toLocaleString("ko-KR")}원`,
+    };
+  });
+  const compactWon = (value) =>
+    Math.abs(value) < 10000
+      ? value.toLocaleString("ko-KR")
+      : `${Math.round(value / 1000) / 10}만`;
   const currentTx = dialog?.id
     ? transactions.find((t) => t.id === dialog.id)
     : null;
@@ -273,6 +306,32 @@ export default function Payments({
           </strong>
           <span className="paym-stat-note">접수부터 시술 완료까지</span>
         </div>
+      </div>
+      <div className={`viz-pair${showDaily ? "" : " is-single"}`}>
+        <section className="panel viz-card" aria-labelledby="paym-method-title">
+          <div className="viz-card-head">
+            <h2 id="paym-method-title">결제 수단별 비중</h2>
+            <p className="small muted">고른 기간의 결제액 기준</p>
+          </div>
+          <ShareBar items={methodShare} label="결제 수단별 결제액" empty="이 기간에는 결제 기록이 없어요" />
+        </section>
+        {showDaily && (
+          <section className="panel viz-card" aria-labelledby="paym-daily-title">
+            <div className="viz-card-head">
+              <h2 id="paym-daily-title">날짜별 결제액</h2>
+              <p className="small muted">막대를 누르면 그날 기록만 보여요</p>
+            </div>
+            <Columns
+              items={dailyColumns}
+              format={compactWon}
+              height={160}
+              onPick={(item) => {
+                setFrom(item.key);
+                setTo(item.key);
+              }}
+            />
+          </section>
+        )}
       </div>
       {canWrite && pending.length > 0 && (
         <section className="panel paym-pending" aria-label="수납 대기 예약">

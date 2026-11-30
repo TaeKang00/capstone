@@ -5,6 +5,7 @@ import { Icon } from "../components/Icon";
 import { useViewState } from "../components/ViewState";
 import { STATUS } from "./operations-utils";
 import { clockLabel, hoursLabel, leaveBalance } from "../workforce-utils";
+import { Meter, SalesWeek, StockStatus, TodayTimeline, dayNet, nowMinutes, shiftDay } from "./DashboardVisuals";
 
 const STATUS_TONE = {
   in_service: "ok",
@@ -18,19 +19,6 @@ const durationLabel = (minutes) => {
   const h = Math.floor(minutes / 60),
     m = minutes % 60;
   return h && m ? `${h}시간 ${m}분` : h ? `${h}시간` : `${m}분`;
-};
-
-const nowMinutes = () => {
-  const [h, m] = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Seoul",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  })
-    .format(new Date())
-    .split(":")
-    .map(Number);
-  return h * 60 + m;
 };
 
 function ClockCard({ record, runAction, notify, onLeave, leave }) {
@@ -84,8 +72,6 @@ function ClockCard({ record, runAction, notify, onLeave, leave }) {
   );
 }
 
-const shiftDay = (value, days) =>
-  new Date(Date.parse(`${value}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 const METHOD_LABEL = { card: "카드", cash: "현금", transfer: "계좌이체" };
 
 /** Phone-only owner summary (OwnerMobile board): today's sales by method and the approval shortcut. */
@@ -278,10 +264,26 @@ export default function Dashboard({ data, user, navigate, runAction, notify }) {
     },
   ].filter(Boolean);
 
+  const lastWeekNet = dayNet(data, shiftDay(date, -7));
+  const netDiff = net - lastWeekNet;
+  const netSub = (
+    <span className={`home-stat-sub ${netDiff > 0 ? "tone-up" : netDiff < 0 ? "tone-down" : ""}`}>
+      {netDiff === 0
+        ? "지난주 같은 요일과 동일"
+        : `지난주 같은 요일 대비 ${netDiff > 0 ? "▲" : "▼"} ${Math.abs(netDiff).toLocaleString("ko-KR")}원`}
+    </span>
+  );
+  const progress = (
+    <Meter
+      value={views.completed.length}
+      total={working.length}
+      label={working.length ? `오늘 ${working.length}건 중 ${views.completed.length}건 끝남` : "오늘 잡힌 예약 없음"}
+    />
+  );
   const stats = designer
     ? [
-        ["내 담당 수납", <Money value={net} />, () => navigate("appointments", { date, status: "all" })],
-        ["남은 예약", `${openAppointments.length}건`, () => navigate("appointments", { date })],
+        ["내 담당 수납", <Money value={net} />, () => navigate("appointments", { date, status: "all" }), netSub],
+        ["남은 예약", `${openAppointments.length}건`, () => navigate("appointments", { date }), progress],
         ["완료", `${views.completed.length}건`, () => navigate("appointments", { date, status: "all" })],
       ]
     : [
@@ -293,10 +295,26 @@ export default function Dashboard({ data, user, navigate, runAction, notify }) {
             user.role === "owner"
               ? navigate("sales", { from: date, to: date })
               : navigate("payments", { from: date, to: date }),
+          netSub,
         ],
-        ["남은 예약", `${openAppointments.length}건`, () => navigate("appointments", { date })],
-        ["수납 대기", `${unpaid.length}건`, () => navigate("payments", { pending: true })],
+        ["남은 예약", `${openAppointments.length}건`, () => navigate("appointments", { date }), progress],
+        [
+          "수납 대기",
+          `${unpaid.length}건`,
+          () => navigate("payments", { pending: true }),
+          <span className="home-stat-sub">
+            {unpaid.length ? "시술이 끝나 결제를 기다려요" : "기다리는 손님이 없어요"}
+          </span>,
+        ],
       ];
+  const stockShown =
+    !designer && data.items.some((i) => i.active !== false && Number(i.min) > 0);
+  const openDay = (day) =>
+    designer
+      ? navigate("appointments", { date: day, status: "all" })
+      : user.role === "owner"
+        ? navigate("sales", { from: day, to: day })
+        : navigate("payments", { from: day, to: day });
   const chips = [
     ["open", `남은 예약 ${openAppointments.length}건`],
     ["in_service", `시술 중 ${views.in_service.length}건`],
@@ -367,12 +385,35 @@ export default function Dashboard({ data, user, navigate, runAction, notify }) {
       )}
 
       <div className="home-stats">
-        {stats.map(([label, value, go]) => (
+        {stats.map(([label, value, go, sub]) => (
           <button key={label} type="button" className="home-stat" onClick={go}>
             <span className="home-stat-label">{label}</span>
             <strong className="home-stat-value">{value}</strong>
+            {sub}
           </button>
         ))}
+      </div>
+
+      <TodayTimeline
+        data={data}
+        appointments={working}
+        user={user}
+        onOpen={(a) => navigate("appointments", { appointmentId: a.id })}
+      />
+
+      <div className={`home-visuals${stockShown ? "" : " is-single"}`}>
+        <SalesWeek
+          data={data}
+          date={date}
+          title={designer ? "최근 7일 내 담당 매출" : "최근 7일 순매출"}
+          onOpenDay={openDay}
+        />
+        {stockShown && (
+          <StockStatus
+            items={data.items}
+            onOpen={(low) => navigate("inventory", low ? { stock: "low" } : {})}
+          />
+        )}
       </div>
 
       <div className="home-columns">

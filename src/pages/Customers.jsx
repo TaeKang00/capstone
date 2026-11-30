@@ -19,6 +19,7 @@ import {
   todaySeoul,
 } from "./operations-utils.js";
 import "./Operations.css";
+import { Columns, HBars } from "../components/Charts";
 import { Icon } from "../components/Icon.jsx";
 import { useViewState } from "../components/ViewState.jsx";
 
@@ -279,6 +280,27 @@ function CustomerDetail({
     );
   }, [visits, payments, data]);
   const shown = showAll ? records : records.slice(0, 8);
+  // Charts: which services this customer pays for most, and paid visits per month.
+  const serviceCounts = new Map();
+  for (const tx of payments)
+    for (const line of tx.lines || [])
+      if (line.type === "service")
+        serviceCounts.set(line.name, (serviceCounts.get(line.name) || 0) + (line.quantity || 1));
+  const topServices = [...serviceCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([name, count]) => ({ key: name, label: name, value: count }));
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 - (5 - i), 1));
+    return d.toISOString().slice(0, 7);
+  });
+  const monthVisits = months.map((month) => ({
+    key: month,
+    label: `${Number(month.slice(5, 7))}월`,
+    value: payments.filter((tx) => tx.date.startsWith(month)).length,
+    highlight: month === today.slice(0, 7),
+    aria: `${Number(month.slice(5, 7))}월 결제한 방문 ${payments.filter((tx) => tx.date.startsWith(month)).length}회`,
+  }));
   const canArchive = user.role !== "designer";
   const created = customer.createdAt ? String(customer.createdAt).slice(0, 10) : "";
   const actions = [
@@ -321,6 +343,22 @@ function CustomerDetail({
       </div>
       {user.role === "designer" && (
         <p className="help">방문과 결제 기록은 내가 담당한 것만 보여요</p>
+      )}
+      {payments.length > 0 && (
+        <div className="ops-viz-row">
+          <div className="inset ops-viz">
+            <span className="ops-meta-label">자주 받은 시술</span>
+            {topServices.length ? (
+              <HBars items={topServices} />
+            ) : (
+              <p className="small muted">시술 결제 기록이 없어요</p>
+            )}
+          </div>
+          <div className="inset ops-viz">
+            <span className="ops-meta-label">최근 6개월 결제 방문</span>
+            <Columns items={monthVisits} format={(v) => `${v}회`} height={120} />
+          </div>
+        </div>
       )}
       <div className="ops-memo-box">
         <span className="ops-meta-label">메모</span>

@@ -1664,3 +1664,5 @@
     display: none;
   }
 }
+/* Charts sit in the page's own flex gap */
+.paym-page > .viz-pair { margin-bottom: 0; }

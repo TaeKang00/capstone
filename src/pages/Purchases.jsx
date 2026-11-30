@@ -17,6 +17,7 @@ import { printDocument, escapeHtml, printMoney, storeBlock, logoTag } from "../p
 import "./Commerce.css";
 import "./Purchases.css";
 import "./PurchasesBoards.css";
+import { Progress } from "../components/Charts";
 const {
   received,
   total,
@@ -302,6 +303,20 @@ export default function Purchases({
                       const [ship, shipTone] = shipChip(o, receipts);
                       const pay = payChip(o);
                       const isSelected = o.id === selectedId;
+                      // Share of the ordered quantity that has arrived (cancelled lines left out).
+                      const ordered = o.lines.reduce(
+                        (sum, l) => sum + Math.max(0, l.quantity - cancelled(o, l)),
+                        0,
+                      );
+                      const arrived = o.lines.reduce(
+                        (sum, l) =>
+                          sum +
+                          Math.min(
+                            Math.max(0, l.quantity - cancelled(o, l)),
+                            received(l, receipts),
+                          ),
+                        0,
+                      );
                       return (
                         <tr
                           key={o.id}
@@ -327,6 +342,14 @@ export default function Purchases({
                               <span className="small muted">
                                 {dateLabel(o.date)} 발주
                               </span>
+                              {ordered > 0 && (
+                                <Progress
+                                  value={arrived}
+                                  total={ordered}
+                                  tone={arrived >= ordered ? "ok" : arrived > 0 ? "warn" : "muted"}
+                                  label={`입고 ${quantity(arrived)}/${quantity(ordered)}`}
+                                />
+                              )}
                             </button>
                           </td>
                           <td className="po-card-side">

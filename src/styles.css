@@ -35,6 +35,10 @@
   --line-hover: #3a3a45;
   --popover: #1c1c23;
   --scrim: rgba(0, 0, 0, 0.6);
+  /* Chart series colors (checked for color-blind separation on this surface) */
+  --cat-1: #4c7dff;
+  --cat-2: #d95926;
+  --cat-3: #199e70;
   /* Legacy names still used by page styles */
   --brand: var(--accent);
   --ink: var(--text-strong);
@@ -68,6 +72,9 @@
   --danger: #d0263a;
   --glass: rgba(255, 255, 255, 0.88);
   --scrim: rgba(18, 21, 28, 0.38);
+  --cat-1: #2f5bea;
+  --cat-2: #eb6834;
+  --cat-3: #1baf7a;
 }
 * {
   box-sizing: border-box;

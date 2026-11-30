@@ -1,0 +1,340 @@
+/* ===== Shared chart pieces (theme tokens only) ===== */
+.chart-empty {
+  margin: 0;
+}
+.viz-card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.viz-card h2,
+.viz-card h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-strong);
+}
+.viz-card-head p {
+  margin: 4px 0 0;
+}
+.viz-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.viz-pair.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 900px) {
+  .viz-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Categorical fills (validated for both surfaces; always shown with a text legend) */
+.cat-1 { background: var(--cat-1); }
+.cat-2 { background: var(--cat-2); }
+.cat-3 { background: var(--cat-3); }
+
+/* --- Columns --- */
+.cols {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  /* room for the value label above the tallest column */
+  padding-top: 20px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.cols.is-dense {
+  gap: 2px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.col:hover,
+.col:focus-visible {
+  background: var(--inset);
+}
+.col-plot {
+  position: relative;
+  flex: 1;
+  display: block;
+}
+.col-bar {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 0;
+  height: var(--h);
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--accent) 45%, var(--panel));
+  transition: height 0.4s ease;
+}
+.cols.is-dense .col-bar {
+  left: 12%;
+  right: 12%;
+  border-radius: 2px 2px 0 0;
+}
+.col.is-on .col-bar {
+  background: var(--accent);
+}
+.col-value {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--h) + 4px);
+  transform: translateX(-50%);
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.12s;
+}
+.col.is-on .col-value,
+.col.is-max .col-value,
+.col:hover .col-value,
+.col:focus-visible .col-value {
+  opacity: 1;
+}
+.cols.is-dense .col:hover .col-value,
+.cols.is-dense .col:focus-visible .col-value {
+  background: var(--chip);
+  z-index: 2;
+}
+.col-label {
+  min-height: 16px;
+  padding-bottom: 8px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-meta);
+  white-space: nowrap;
+  overflow: visible;
+}
+.col.is-on .col-label {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* --- Share bar --- */
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.share-bar {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+}
+.share-seg {
+  min-width: 4px;
+  border-radius: 4px;
+}
+.share-seg.is-empty {
+  background: var(--chip);
+}
+.share-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.share-legend li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.share-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.share-name {
+  color: var(--text);
+}
+.share-legend strong {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.share-pct {
+  text-align: right;
+  color: var(--text-meta);
+}
+
+/* --- Horizontal bars --- */
+.hbars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hbars li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hbar-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.hbar-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.hbar-top strong {
+  flex: none;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.hbar-track {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chip);
+}
+.hbar-track > span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* --- Progress --- */
+.prog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.prog-track {
+  flex: 1;
+  min-width: 48px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--chip);
+  overflow: hidden;
+}
+.prog-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.tone-fill-accent { background: var(--accent); }
+.tone-fill-ok { background: var(--ok); }
+.tone-fill-warn { background: var(--warn); }
+.tone-fill-muted { background: var(--text-disabled); }
+.prog-label {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- Day strip --- */
+.daystrip {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.daystrip-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
+  gap: 4px;
+}
+.day {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--inset);
+  color: var(--text-disabled);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.day-worked {
+  background: color-mix(in srgb, var(--accent) 30%, var(--panel));
+  color: var(--text-strong);
+}
+.day-late {
+  background: color-mix(in srgb, var(--warn) 30%, var(--panel));
+  color: var(--text-strong);
+}
+.day-open {
+  background: color-mix(in srgb, var(--danger) 24%, var(--panel));
+  color: var(--text-strong);
+}
+.day-leave {
+  background: var(--chip);
+  border-style: dashed;
+  border-color: var(--line-hover);
+  color: var(--text-muted);
+}
+.day.is-today {
+  border-color: var(--text-strong);
+  border-style: solid;
+}
+.day.is-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.daystrip-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-muted);
+}
+.daystrip-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
