@@ -209,9 +209,11 @@ export default function Attendance({ data, user, runAction, notify }) {
         </div>
         {!teamOnly && (
           <div className="wf-actions">
-            <Button variant="secondary" onClick={() => setForm({ kind: "overtime" })}>
-              연장 근무 신청
-            </Button>
+            {data.store?.advanced && (
+              <Button variant="secondary" onClick={() => setForm({ kind: "overtime" })}>
+                연장 근무 신청
+              </Button>
+            )}
             <Button variant="primary" onClick={() => setForm({ kind: "leave" })}>
               휴가 신청
             </Button>

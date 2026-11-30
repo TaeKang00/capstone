@@ -5,6 +5,7 @@ import { Icon } from "../components/Icon";
 import { useViewState } from "../components/ViewState";
 import { STATUS } from "./operations-utils";
 import { clockLabel, hoursLabel, leaveBalance } from "../workforce-utils";
+import { BusyHours, LapsedCustomers, MonthGoal, TopServices } from "./DashboardInsights";
 import { Meter, SalesWeek, StockStatus, TodayTimeline, dayNet, nowMinutes, shiftDay } from "./DashboardVisuals";
 
 const STATUS_TONE = {
@@ -394,6 +395,20 @@ export default function Dashboard({ data, user, navigate, runAction, notify }) {
         ))}
       </div>
 
+      {operational && (
+        <MonthGoal
+          data={data}
+          date={date}
+          canSet={user.role === "owner"}
+          onOpen={() =>
+            user.role === "owner"
+              ? navigate("sales", { from: `${date.slice(0, 7)}-01`, to: date })
+              : navigate("payments", { from: `${date.slice(0, 7)}-01`, to: date })
+          }
+          onSet={() => navigate("settings", { tab: "store" })}
+        />
+      )}
+
       <TodayTimeline
         data={data}
         appointments={working}
@@ -414,6 +429,17 @@ export default function Dashboard({ data, user, navigate, runAction, notify }) {
             onOpen={(low) => navigate("inventory", low ? { stock: "low" } : {})}
           />
         )}
+      </div>
+
+      <div className="home-insights">
+        {(operational || designer) && <TopServices data={data} date={date} mine={designer} />}
+        <BusyHours data={data} date={date} mine={designer} />
+        <LapsedCustomers
+          data={data}
+          date={date}
+          onOpen={(customer) => navigate("customers", { customerId: customer.id })}
+          onAll={() => navigate("customers")}
+        />
       </div>
 
       <div className="home-columns">

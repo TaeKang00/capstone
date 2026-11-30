@@ -622,6 +622,10 @@ function storeSave(data, payload, ctx) {
     logo: logo(payload.logo ?? data.store.logo ?? ""),
     alerts: alerts(payload.alerts ?? data.store.alerts),
     payrollRates: payrollRates(payload.payrollRates ?? data.store.payrollRates),
+    // Monthly net sales target shown on the home screen. 0 = no target.
+    monthlyGoal: int(payload.monthlyGoal ?? data.store.monthlyGoal ?? 0, "월 매출 목표", 0, 10_000_000_000),
+    // Off by default: the extra HR, payroll-rate and audit screens stay hidden for small shops.
+    advanced: (payload.advanced ?? data.store.advanced) === true,
   };
   if (
     result.businessNumber &&

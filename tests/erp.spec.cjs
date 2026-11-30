@@ -286,6 +286,9 @@ test('매장 운영 설정과 시술 가격을 저장하고 다시 접속해도 
   await page.getByLabel('매장 주소', { exact: true }).fill('테스트시 테스트로 123');
   await page.getByLabel('전화번호', { exact: true }).fill('02-1234-5678');
   await page.getByLabel('예약 시간 간격', { exact: true }).selectOption('15');
+  // The change log tab is an advanced feature: hidden until the owner turns advanced features on.
+  await expect(page.getByRole('navigation', { name: '설정 메뉴' }).getByRole('button', { name: '변경 기록', exact: true })).toHaveCount(0);
+  await page.getByRole('switch', { name: '고급 기능 보기' }).click();
   await page.getByRole('button', { name: '저장', exact: true }).click();
   await expect(page.getByRole('button', { name: '저장', exact: true })).toBeDisabled();
   await page.reload(); await nav(page, '매장 설정');

@@ -120,7 +120,9 @@ async function openPersonal(page, email, password) {
   await dialog.getByRole("button", { name: "본인 인증", exact: true }).click();
   await expect(page.getByRole("heading", { name: "내 급여명세서", exact: true })).toBeVisible();
 }
-async function setupOwner(page) {
+// Most tests cover every screen, so the shop is set up with advanced features on.
+// Pass { advanced: false } to test the default small-shop view.
+async function setupOwner(page, { advanced = true } = {}) {
   trackPrivateAccess(page);
   const response = await page.request.post("/api/bootstrap", {
     data: {
@@ -131,6 +133,10 @@ async function setupOwner(page) {
     },
   });
   expect(response.ok(), await response.text()).toBeTruthy();
+  if (advanced) {
+    const { data } = await adminState(page);
+    await adminAction(page, "store.save", { ...data.store, advanced: true });
+  }
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "주 메뉴" })).toBeVisible();
   return response.json();

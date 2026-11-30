@@ -22,14 +22,18 @@ const asMinutes = (value) =>
 const SECTIONS = [
   ["store", "매장 정보"],
   ["services", "시술 메뉴"],
-  ["rates", "4대보험 요율"],
-  ["audit", "변경 기록"],
+  // "advanced" sections only show when the shop turns on advanced features.
+  ["rates", "4대보험 요율", null, true],
+  ["audit", "변경 기록", null, true],
   ["backup", "백업과 복구", "owner"],
   ["help", "사용 안내"],
 ];
 export default function Settings(props) {
   const { user, routeContext } = props;
-  const sections = SECTIONS.filter(([, , role]) => !role || user.role === role);
+  const advanced = !!props.data?.store?.advanced;
+  const sections = SECTIONS.filter(
+    ([, , role, extra]) => (!role || user.role === role) && (!extra || advanced),
+  );
   const [tab, setTab] = useViewState(
     "settings",
     "tab",
@@ -547,6 +551,39 @@ function StoreSettings({ data, version, runAction, notify, part = "store" }) {
                   끈 알림은 메뉴 숫자와 오늘 화면에 나오지 않아요
                 </span>
               </div>
+              <div className="st-group">
+                <h2>월 매출 목표</h2>
+                <Field
+                  label="한 달 순매출 목표 (원)"
+                  help="정해 두면 오늘 화면에 달성률이 보여요. 0이면 목표를 쓰지 않아요"
+                >
+                  <input
+                    inputMode="numeric"
+                    value={Number(form.monthlyGoal || 0).toLocaleString("ko-KR")}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        monthlyGoal: Math.min(
+                          10_000_000_000,
+                          Number(e.target.value.replace(/[^0-9]/g, "")) || 0,
+                        ),
+                      })
+                    }
+                  />
+                </Field>
+              </div>
+              <div className="st-group">
+                <h2>기능 범위</h2>
+                <SwitchRow
+                  label="고급 기능 보기"
+                  help="인사 이력, 증명서 발급, 퇴직금 추정, 4대보험 요율, 변경 기록, 연장 근무 신청, 발주서 인쇄를 메뉴에 보여요"
+                  checked={form.advanced === true}
+                  onChange={(on) => setForm({ ...form, advanced: on })}
+                />
+                <span className="small muted">
+                  꺼 두면 작은 매장에 필요한 메뉴만 보여요. 꺼도 기록은 지워지지 않아요
+                </span>
+              </div>
               <span className="small muted">
                 직원별 근무시간과 휴게시간은 직원 메뉴에서 정해요. 매장 영업시간과 직원
                 근무시간이 모두 맞아야 예약할 수 있어요
@@ -1016,6 +1053,7 @@ function Audit() {
   );
 }
 function DataSettings({ data, runAction, notify }) {
+  const advancedOn = !!data?.store?.advanced;
   const [legacy, setLegacy] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -1122,6 +1160,7 @@ function DataSettings({ data, runAction, notify }) {
     <div className="st-columns">
       <div className="st-stack">
         <RecoveryAccessPanel />
+        {advancedOn && (
         <section className="panel st-panel st-panel-tight" aria-labelledby="legacy-title">
           <div className="panel-head">
             <h2 id="legacy-title">이전 v2 자료 가져오기</h2>
@@ -1207,6 +1246,7 @@ function DataSettings({ data, runAction, notify }) {
             </div>
           )}
         </section>
+        )}
       </div>
       <div className="st-stack">
         <section className="panel st-panel st-panel-tight" aria-labelledby="backup-title">

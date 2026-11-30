@@ -54,7 +54,7 @@ export function HBars({ items, format = (v) => `${v}회` }) {
         <li key={item.key}>
           <span className="hbar-top">
             <span className="hbar-name">{item.label}</span>
-            <strong className="num">{format(item.value)}</strong>
+            <strong className="num">{format(item.value, item)}</strong>
           </span>
           <span className="hbar-track" aria-hidden="true">
             <span style={{ width: `${(item.value / max) * 100}%` }} />

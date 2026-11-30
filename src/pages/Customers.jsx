@@ -20,6 +20,7 @@ import {
 } from "./operations-utils.js";
 import "./Operations.css";
 import { Columns, HBars } from "../components/Charts";
+import { visitCycle, visitDays, weeksLabel } from "./insights";
 import { Icon } from "../components/Icon.jsx";
 import { useViewState } from "../components/ViewState.jsx";
 
@@ -280,6 +281,15 @@ function CustomerDetail({
     );
   }, [visits, payments, data]);
   const shown = showAll ? records : records.slice(0, 8);
+  // Usual gap between paid visits, and whether this customer is overdue.
+  const cycle = visitCycle(visitDays(data, customer.id), today);
+  const cycleState = !cycle
+    ? null
+    : summary.next
+      ? { label: "예약 있음", tone: "muted" }
+      : cycle.late >= 7
+        ? { label: `${weeksLabel(cycle.late)} 늦음`, tone: "warning" }
+        : { label: "정상", tone: "muted" };
   // Charts: which services this customer pays for most, and paid visits per month.
   const serviceCounts = new Map();
   for (const tx of payments)
@@ -344,6 +354,27 @@ function CustomerDetail({
       {user.role === "designer" && (
         <p className="help">방문과 결제 기록은 내가 담당한 것만 보여요</p>
       )}
+      <div className="inset ops-cycle" role="group" aria-label="재방문 주기">
+        <div className="ops-cycle-main">
+          <span className="ops-meta-label">재방문 주기</span>
+          <strong>{cycle ? `약 ${weeksLabel(cycle.cycle)}` : "아직 몰라요"}</strong>
+        </div>
+        {cycle ? (
+          <>
+            <div className="ops-cycle-item">
+              <span className="muted">마지막 방문</span>
+              <strong>{dayWithYear(cycle.last, today)}</strong>
+            </div>
+            <div className="ops-cycle-item">
+              <span className="muted">다음 방문 예상</span>
+              <strong>{dayWithYear(cycle.next, today)} 무렵</strong>
+            </div>
+            <Badge tone={cycleState.tone}>{cycleState.label}</Badge>
+          </>
+        ) : (
+          <span className="small muted">결제한 방문이 두 번 쌓이면 평소 간격을 계산해요</span>
+        )}
+      </div>
       {payments.length > 0 && (
         <div className="ops-viz-row">
           <div className="inset ops-viz">

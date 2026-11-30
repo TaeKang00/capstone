@@ -69,6 +69,8 @@ function publicStore(store) {
     businessNumber,
     representative,
     autoLockMinutes,
+    monthlyGoal,
+    advanced,
   } = store;
   return {
     name,
@@ -84,6 +86,8 @@ function publicStore(store) {
     businessNumber: businessNumber || "",
     representative: representative || "",
     autoLockMinutes: Number(autoLockMinutes) || 0,
+    monthlyGoal: Number(monthlyGoal) || 0,
+    advanced: advanced === true,
   };
 }
 function safeEmptyState(envelope) {

@@ -27,13 +27,14 @@ import {
 import { timeMinutes, timestampLabel } from "./operations-utils";
 import "./Workforce.css";
 
-const TABS = [
+const ALL_TABS = [
   ["requests", "신청 승인"],
   ["attendance", "출퇴근 기록"],
   ["leave", "연차 현황"],
-  ["organization", "인사 이력"],
-  ["certificates", "증명서 발급"],
-  ["severance", "퇴직금 추정"],
+  // The rest only shows when the shop turns on advanced features in settings.
+  ["organization", "인사 이력", true],
+  ["certificates", "증명서 발급", true],
+  ["severance", "퇴직금 추정", true],
 ];
 const CERTIFICATE_TYPES = { employment: "재직증명서", career: "경력증명서" };
 const koreanDate = (value) =>
@@ -50,6 +51,7 @@ const corrected = (row) =>
 const percent = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
 export default function HumanResources({ data, runAction, notify, navigate, routeContext }) {
+  const TABS = ALL_TABS.filter(([, , extra]) => !extra || data.store?.advanced);
   const [tab, setTab] = useViewState(
     "hr",
     "tab",

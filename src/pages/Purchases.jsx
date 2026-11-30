@@ -1426,14 +1426,16 @@ function OrderPanel({
         </div>
       </div>
       <div className="pob-detail-foot">
-        <Button
-          variant="ghost"
-          className="pob-print"
-          onClick={() => printOrder(o, store, orderNo)}
-        >
-          <Icon name="print" />
-          발주서 인쇄
-        </Button>
+        {store?.advanced && (
+          <Button
+            variant="ghost"
+            className="pob-print"
+            onClick={() => printOrder(o, store, orderNo)}
+          >
+            <Icon name="print" />
+            발주서 인쇄
+          </Button>
+        )}
         {canManage && !o.cancelled && due > 0 && (
           <Button variant="secondary" onClick={() => onAction("payment")}>
             대금 지급 기록
