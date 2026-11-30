@@ -144,3 +144,26 @@ test("local demo launch seeds admin once, preserves the configured store, and lo
   const current=await request(second.url+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({loginId:'admin',password:'owner-custom-password-2026'})});
   assert.equal(current.status,200);
 });
+
+test("local launch fills an empty store with sample data once and leaves stores with records alone", async (t) => {
+  const { openDatabase, readState } = require("../server/db.cjs");
+  const read = (root) => {
+    const db = openDatabase(path.join(root, "data/salon.sqlite"));
+    try { return readState(db).data; } finally { db.close(); }
+  };
+  const log = t.mock.method(console, "log", () => {});
+  const filled = fixture(t);
+  const first = await filled.launch({ demoAccount: true, sampleData: true });
+  const port = portOf(first);
+  await first.stop();
+  const seeded = read(filled.root);
+  assert.equal(seeded.customers.length, 20);
+  assert.ok(seeded.transactions.length > 100);
+  assert.ok(log.mock.calls.some((call) => String(call.arguments[0]).includes("예시 데이터를 넣었습니다")));
+  await (await filled.launch({ port, demoAccount: true, sampleData: true })).stop();
+  assert.equal(read(filled.root).customers.length, 20, "a second start adds nothing");
+
+  const empty = fixture(t);
+  await (await empty.launch({ demoAccount: true })).stop();
+  assert.equal(read(empty.root).customers.length, 0, "starting with --empty keeps the store blank");
+});

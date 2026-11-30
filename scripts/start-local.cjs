@@ -137,6 +137,15 @@ async function startLocal(options = {}) {
     closeDatabase = created.close;
     if (options.demoAccount)
       await require("../server/demo.cjs").configureDemoAccount(created.db);
+    // A store with no customers, bookings or payments gets the sample data, so the screens
+    // are not blank on first start. A store that already has records is never touched.
+    if (options.sampleData) {
+      const { seedDatabase, isEmptyStore } = require("./seed-demo.cjs");
+      if (isEmptyStore(created.db)) {
+        seedDatabase(created.db, { log() {} });
+        console.log("둘러볼 수 있게 예시 데이터를 넣었습니다. (빈 매장으로 시작: start.bat --empty)");
+      }
+    }
     app = created.app;
     ready = true;
     return { url, reused: false, stop };
@@ -159,7 +168,11 @@ async function main() {
   process.once("SIGINT", interrupted);
   process.once("SIGTERM", interrupted);
   try {
-    const running = await startLocal({ signal: controller.signal, demoAccount: true });
+    const running = await startLocal({
+      signal: controller.signal,
+      demoAccount: true,
+      sampleData: !process.argv.includes("--empty") && process.env.SALON_SAMPLE !== "0",
+    });
     console.log(running.reused ? "이미 실행 중인 ERP를 엽니다." : "[3/3] ERP 실행 준비가 완료되었습니다.");
     console.log(`\n접속 주소: ${running.url}`);
     if (!running.reused) console.log("사용하는 동안 이 창을 열어 두세요. 종료: Ctrl+C 또는 이 창 닫기\n");

@@ -99,9 +99,23 @@ function addExtras(input, owner, today) {
 function main() {
   if (process.env.NODE_ENV === "production")
     throw new Error("예시 데이터는 로컬에서만 넣을 수 있어요.");
-  const again = process.argv.includes("--again");
   const db = openDatabase(path.resolve(process.env.DB_PATH || "data/salon.sqlite"));
   try {
+    seedDatabase(db, { again: process.argv.includes("--again") });
+  } finally {
+    db.close();
+  }
+}
+
+/** True when the store has no customers, bookings or payments yet. */
+function isEmptyStore(db) {
+  const data = readState(db)?.data;
+  return Boolean(data) && !data.customers.length && !data.appointments.length && !data.transactions.length;
+}
+
+/** Adds the sample data to an open store database. `log` receives the progress lines. */
+function seedDatabase(db, { again = false, log = console.log } = {}) {
+  {
     const ownerRow = db
       .prepare("SELECT id,name,role,staff_id FROM users WHERE role='owner' AND active=1 ORDER BY created_at LIMIT 1")
       .get();
@@ -125,7 +139,7 @@ function main() {
             memo: c.memo.split("\n").filter((line) => line.trim() !== MARK).join("\n"),
           }, { actor: owner, today: seoulToday(), now: new Date().toISOString(), requestId: randomUUID() });
         transaction(db, () => writeState(db, data, state.version + 1));
-        console.log(`메모에 남아 있던 '${MARK}' 표시를 ${tagged.length}명에게서 지웠어요.`);
+        log(`메모에 남아 있던 '${MARK}' 표시를 ${tagged.length}명에게서 지웠어요.`);
       }
       // Stores seeded before the insight cards existed get just the new pieces.
       const fresh = readState(db);
@@ -136,8 +150,8 @@ function main() {
       );
       if (extras.steps && !extras.failures.length) {
         transaction(db, () => writeState(db, extras.data, fresh.version + extras.steps));
-        console.log(`예시 데이터에 새 자료를 더했어요: ${extras.notes.join(", ")}`);
-        console.log("브라우저를 새로고침하면 보여요.");
+        log(`예시 데이터에 새 자료를 더했어요: ${extras.notes.join(", ")}`);
+        log("브라우저를 새로고침하면 보여요.");
         return;
       }
       throw new Error("이미 예시 데이터가 들어 있어요. 한 번 더 넣으려면 --again을 붙여 주세요.");
@@ -433,15 +447,13 @@ function main() {
     failures.push(...extras.failures);
 
     transaction(db, () => writeState(db, data, version));
-    console.log("예시 데이터를 넣었어요.");
-    console.log(`직원 ${data.staff.length}명, 고객 ${data.customers.length}명, 예약 ${data.appointments.length}건, 수납 ${data.transactions.length}건, 발주 ${(data.purchaseOrders || []).length}건`);
+    log("예시 데이터를 넣었어요.");
+    log(`직원 ${data.staff.length}명, 고객 ${data.customers.length}명, 예약 ${data.appointments.length}건, 수납 ${data.transactions.length}건, 발주 ${(data.purchaseOrders || []).length}건`);
     if (failures.length) {
-      console.log(`건너뛴 항목 ${failures.length}개 (규칙에 맞지 않아 넣지 않았어요):`);
-      for (const line of failures.slice(0, 30)) console.log(`  ${line}`);
+      log(`건너뛴 항목 ${failures.length}개 (규칙에 맞지 않아 넣지 않았어요):`);
+      for (const line of failures.slice(0, 30)) log(`  ${line}`);
     }
-    console.log("브라우저를 새로고침하면 보여요.");
-  } finally {
-    db.close();
+    log("브라우저를 새로고침하면 보여요.");
   }
 }
 
@@ -453,4 +465,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { main };
+module.exports = { main, seedDatabase, isEmptyStore };

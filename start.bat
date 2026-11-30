@@ -8,7 +8,7 @@ if not exist "scripts\start-local.cjs" goto missing_files
 if not exist "package-lock.json" goto missing_files
 where node >nul 2>nul
 if errorlevel 1 goto node_missing
-node "scripts\start-local.cjs"
+node "scripts\start-local.cjs" %*
 set "SALON_EXIT_CODE=%ERRORLEVEL%"
 popd
 if not "%SALON_EXIT_CODE%"=="0" pause
